@@ -664,6 +664,28 @@ router.get('/checkins', async (req, res) => {
   }
 });
 
+// DELETE /checkins/:id - Delete checkin record(s)
+router.delete('/checkins/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const ids = id.split(',').map(s => s.trim()).filter(Boolean);
+    if (ids.length === 0) {
+      return res.status(400).json({ message: 'No valid checkin ID provided.' });
+    }
+
+    if (ids.length > 1) {
+      await ORM.removeMany('Checkins', ids);
+    } else {
+      await ORM.remove('Checkins', ids[0]);
+    }
+
+    res.json({ message: 'Check-in record(s) deleted successfully.' });
+  } catch (error) {
+    console.error('Error deleting checkin:', error);
+    res.status(500).json({ message: 'Failed to delete check-in record.' });
+  }
+});
+
 // GET /digital-reads - Get historical digital reading sessions
 router.get('/digital-reads', async (req, res) => {
   try {

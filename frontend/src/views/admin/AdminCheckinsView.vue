@@ -145,11 +145,11 @@
                 <td class="px-6 py-4 border-b border-[var(--border-color)] text-center">
                   <div class="h-6 bg-[var(--border-color)] rounded-full w-12 mx-auto"></div>
                 </td>
-                <td class="px-6 py-4 border-b border-[var(--border-color)]">
-                  <div class="h-4 bg-[var(--border-color)] rounded w-24"></div>
-                </td>
                 <td class="px-6 py-4 border-b border-[var(--border-color)] text-center">
                   <div class="h-6 bg-[var(--border-color)] rounded-lg w-20 mx-auto"></div>
+                </td>
+                <td class="px-6 py-4 border-b border-[var(--border-color)] text-right">
+                  <div class="h-8 w-8 bg-[var(--border-color)] rounded-lg ml-auto"></div>
                 </td>
               </tr>
             </tbody>
@@ -175,8 +175,8 @@
                     </span>
                   </div>
                 </th>
-                <th class="px-6 py-4 border-b border-[var(--border-color)] whitespace-nowrap print:hidden">ទីតាំង</th>
                 <th class="px-6 py-4 border-b border-[var(--border-color)] text-center whitespace-nowrap print:hidden">ស្ថានភាព</th>
+                <th class="px-6 py-4 border-b border-[var(--border-color)] text-right whitespace-nowrap pr-8 print:hidden">សកម្មភាព</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--border-color)]">
@@ -221,16 +221,24 @@
                     {{ item.total_checkins }}
                   </span>
                 </td>
-                <td class="px-6 py-4 print:hidden">
-                  <div class="flex items-center gap-2">
-                    <MapPin :size="14" class="text-indigo-500" />
-                    <span class="font-medium text-[0.85rem] text-[var(--text-secondary)]">{{ formatLocation(item.lat, item.lng) }}</span>
-                  </div>
-                </td>
                 <td class="px-6 py-4 text-center align-middle print:hidden">
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 shadow-sm" :class="item.status === 'success' ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700-returned' : (item.status.includes('fail') ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700-rejected' : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700-pending')">
-                    {{ item.status === 'success' ? 'Successful' : item.status }}
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 shadow-sm">
+                    {{ item.status === 'success' ? 'Successful' : (item.status || 'Successful') }}
                   </span>
+                </td>
+                <td class="px-6 py-4 text-right align-middle pr-6 print:hidden">
+                  <div class="flex items-center justify-end">
+                    <button 
+                      @click="deleteCheckin(item)" 
+                      class="w-9 h-9 inline-flex items-center justify-center text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-all duration-300 hover:-translate-y-0.5 group/btn border border-transparent hover:border-rose-200 dark:hover:border-rose-500/30 cursor-pointer active:scale-95"
+                      :class="deletingId === (item.unique_key || item.id) ? 'opacity-70 cursor-not-allowed' : ''"
+                      :disabled="deletingId === (item.unique_key || item.id)"
+                      title="Delete Record"
+                    >
+                      <Loader2 v-if="deletingId === (item.unique_key || item.id)" :size="16" class="animate-spin text-rose-500" />
+                      <Trash2 v-else :size="16" class="group-hover/btn:scale-110 transition-transform" />
+                    </button>
+                  </div>
                 </td>
               </tr>
               
@@ -393,10 +401,14 @@ import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { toKhmerLunarDate } from 'khmer-chhankitek-calendar';
 import { useAuthStore } from '../../stores/auth';
 import { useToastStore } from '../../stores/toast';
-import { MapPin, ChevronLeft, ChevronRight, CalendarDays, ChevronDown, ChevronUp, Printer, ArrowDownUp } from 'lucide-vue-next';
+import { useConfirmStore } from '../../stores/confirm';
+import { MapPin, ChevronLeft, ChevronRight, CalendarDays, ChevronDown, ChevronUp, Printer, ArrowDownUp, Trash2, Loader2 } from 'lucide-vue-next';
 
 const authStore = useAuthStore();
 const toastStore = useToastStore();
+const confirmStore = useConfirmStore();
+
+const deletingId = ref(null);
 
 const checkins = ref([]);
 const loading = ref(false);
@@ -583,12 +595,27 @@ const filteredCheckins = computed(() => {
               : c.id ? c.id 
               : 'Unknown_User_Group';
               
+    const cId = c.id || c._id;
     if (!grouped[key]) {
-      grouped[key] = { ...c, total_checkins: 1, unique_key: key };
+      grouped[key] = { 
+        ...c, 
+        total_checkins: 1, 
+        unique_key: key,
+        checkin_ids: cId ? [String(cId)] : []
+      };
     } else {
+      if (cId && !grouped[key].checkin_ids.includes(String(cId))) {
+        grouped[key].checkin_ids.push(String(cId));
+      }
       if (new Date(c.checkin_time).getTime() > new Date(grouped[key].checkin_time).getTime()) {
         const currentTotal = grouped[key].total_checkins;
-        grouped[key] = { ...c, total_checkins: currentTotal + 1, unique_key: key };
+        const currentIds = grouped[key].checkin_ids;
+        grouped[key] = { 
+          ...c, 
+          total_checkins: currentTotal + 1, 
+          unique_key: key,
+          checkin_ids: currentIds
+        };
       } else {
         grouped[key].total_checkins += 1;
       }
@@ -637,6 +664,61 @@ const paginatedCheckins = computed(() => {
   return filteredCheckins.value.slice(start, start + itemsPerPage.value);
 });
 
+async function deleteCheckin(item) {
+  if (deletingId.value) return;
+
+  const displayName = item.user_name_khmer || item.user_name || 'Unknown Student';
+  
+  const confirmed = await confirmStore.showConfirm({
+    title: 'Delete Check-In Record',
+    message: `Are you sure you want to delete the check-in record for "${displayName}"? This action cannot be undone.`,
+    confirmText: 'Delete',
+    cancelText: 'Cancel',
+    type: 'danger'
+  });
+
+  if (!confirmed) return;
+
+  const uniqueId = item.unique_key || item.id || item._id;
+  deletingId.value = uniqueId;
+
+  try {
+    const idsToDelete = (item.checkin_ids && item.checkin_ids.length > 0)
+      ? item.checkin_ids
+      : [item.id || item._id].filter(Boolean).map(String);
+
+    if (idsToDelete.length === 0) {
+      throw new Error('No check-in record ID found to delete.');
+    }
+
+    const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/admin/checkins/${idsToDelete.join(',')}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${authStore.token}`
+      }
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.message || 'Failed to delete check-in record');
+    }
+
+    // Remove from local checkins state
+    checkins.value = checkins.value.filter(c => {
+      const cId = String(c.id || c._id);
+      return !idsToDelete.includes(cId);
+    });
+    localStorage.setItem('library_admin_checkins_cache', JSON.stringify(checkins.value));
+
+    toastStore.showSuccess(`Deleted check-in record for "${displayName}"`, 'Record Deleted');
+  } catch (err) {
+    console.error('Failed to delete check-in:', err);
+    toastStore.show(err.message || 'Failed to delete check-in record.', { type: 'error', title: 'Error' });
+  } finally {
+    deletingId.value = null;
+  }
+}
+
 function formatDate(dateStr) {
   if (!dateStr) return 'N/A';
   const d = new Date(dateStr);
@@ -649,10 +731,5 @@ function formatTime(dateStr) {
   const d = new Date(dateStr);
   if (isNaN(d.getTime())) return '';
   return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-}
-
-function formatLocation(lat, lng) {
-  if (lat == null || lng == null) return 'Unknown';
-  return `${parseFloat(lat).toFixed(4)}, ${parseFloat(lng).toFixed(4)}`;
 }
 </script>
