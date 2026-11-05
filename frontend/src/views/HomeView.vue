@@ -349,7 +349,7 @@ import { useAuthStore } from '../stores/auth';
 import { useLocaleStore } from '../stores/locale';
 import { useWishlistStore } from '../stores/wishlist';
 import { useToastStore } from '../stores/toast';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import BookCard from '../components/BookCard.vue';
 import BookSkeleton from '../components/BookSkeleton.vue';
 import ReaderModal from '../components/ReaderModal.vue';
@@ -371,6 +371,7 @@ const localeStore = useLocaleStore();
 const wishlistStore = useWishlistStore();
 const toastStore = useToastStore();
 const router = useRouter();
+const route = useRoute();
 
 const displayedBooks = computed(() => {
   if (booksStore.selectedCategory === 'wishlist') {
@@ -379,7 +380,7 @@ const displayedBooks = computed(() => {
   return booksStore.books;
 });
 
-const currentPage = ref(1);
+const currentPage = ref(parseInt(route.query.page, 10) || 1);
 const itemsPerPage = 15;
 
 const totalPages = computed(() => {
@@ -423,14 +424,21 @@ const visiblePages = computed(() => {
 function goToPage(page) {
   if (page >= 1 && page <= totalPages.value) {
     currentPage.value = page;
-    const section = document.querySelector('.catalog-section');
-    if (section) {
-      // scroll to just above the catalog section (accounting for sticky header if any)
-      const y = section.getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
+    router.replace({
+      query: {
+        ...route.query,
+        page: page > 1 ? String(page) : undefined
+      }
+    });
   }
 }
+
+watch(() => route.query.page, (newPage) => {
+  const p = parseInt(newPage, 10) || 1;
+  if (p !== currentPage.value) {
+    currentPage.value = p;
+  }
+});
 
 const paginatedBooks = computed(() => {
   const start = (currentPage.value - 1) * itemsPerPage;
@@ -438,8 +446,18 @@ const paginatedBooks = computed(() => {
   return displayedBooks.value.slice(start, end);
 });
 
-watch(() => [booksStore.selectedCategory, booksStore.searchQuery], () => {
-  currentPage.value = 1;
+watch(() => [booksStore.selectedCategory, booksStore.searchQuery], (newVal, oldVal) => {
+  if (oldVal && (newVal[0] !== oldVal[0] || newVal[1] !== oldVal[1])) {
+    if (currentPage.value !== 1) {
+      currentPage.value = 1;
+      router.replace({
+        query: {
+          ...route.query,
+          page: undefined
+        }
+      });
+    }
+  }
 });
 
 function showToast(msg) {
@@ -545,7 +563,15 @@ const subCategoryTiers = computed(() => {
 
 function selectParentCategory(parentId) {
   booksStore.selectedCategory = parentId;
-  currentPage.value = 1;
+  if (currentPage.value !== 1) {
+    currentPage.value = 1;
+    router.replace({
+      query: {
+        ...route.query,
+        page: undefined
+      }
+    });
+  }
   booksStore.fetchBooks();
 }
 
@@ -589,7 +615,9 @@ function handleGlobalKeydown(e) {
 }
 
 onMounted(() => {
-  booksStore.selectedCategory = 'all';
+  if (!booksStore.selectedCategory) {
+    booksStore.selectedCategory = 'all';
+  }
   booksStore.fetchCategories();
   booksStore.fetchBooks();
   window.addEventListener('keydown', handleGlobalKeydown);
@@ -616,6 +644,15 @@ function clearSearch() {
 
 function selectCategory(catId) {
   booksStore.selectedCategory = catId;
+  if (currentPage.value !== 1) {
+    currentPage.value = 1;
+    router.replace({
+      query: {
+        ...route.query,
+        page: undefined
+      }
+    });
+  }
   booksStore.fetchBooks();
 }
 
@@ -623,6 +660,15 @@ function resetFilters() {
   booksStore.searchQuery = '';
   booksStore.selectedCategory = 'all';
   booksStore.availableOnly = false;
+  if (currentPage.value !== 1) {
+    currentPage.value = 1;
+    router.replace({
+      query: {
+        ...route.query,
+        page: undefined
+      }
+    });
+  }
   booksStore.fetchBooks();
 }
 

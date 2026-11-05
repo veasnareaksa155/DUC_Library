@@ -244,7 +244,7 @@ import { useBooksStore } from '../stores/books';
 import { useAuthStore } from '../stores/auth';
 import { useLocaleStore } from '../stores/locale';
 import { useWishlistStore } from '../stores/wishlist';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import BookCard from '../components/BookCard.vue';
 import BookSkeleton from '../components/BookSkeleton.vue';
 import ReaderModal from '../components/ReaderModal.vue';
@@ -259,6 +259,7 @@ const authStore = useAuthStore();
 const localeStore = useLocaleStore();
 const wishlistStore = useWishlistStore();
 const router = useRouter();
+const route = useRoute();
 
 const fallbackCover = 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=600&q=80';
 
@@ -276,7 +277,7 @@ const displayedBooks = computed(() => {
 });
 
 // Pagination State
-const currentPage = ref(1);
+const currentPage = ref(parseInt(route.query.page, 10) || 1);
 const itemsPerPage = ref(15);
 
 // Computed for pagination
@@ -326,13 +327,35 @@ const visiblePages = computed(() => {
 function goToPage(page) {
   if (page >= 1 && page <= totalPages.value) {
     currentPage.value = page;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    router.replace({
+      query: {
+        ...route.query,
+        page: page > 1 ? String(page) : undefined
+      }
+    });
   }
 }
 
+watch(() => route.query.page, (newPage) => {
+  const p = parseInt(newPage, 10) || 1;
+  if (p !== currentPage.value) {
+    currentPage.value = p;
+  }
+});
+
 // Reset pagination on filters change
-watch([() => booksStore.searchQuery, () => booksStore.selectedCategory, () => booksStore.availableOnly], () => {
-  currentPage.value = 1;
+watch([() => booksStore.searchQuery, () => booksStore.selectedCategory, () => booksStore.availableOnly], (newVal, oldVal) => {
+  if (oldVal && (newVal[0] !== oldVal[0] || newVal[1] !== oldVal[1] || newVal[2] !== oldVal[2])) {
+    if (currentPage.value !== 1) {
+      currentPage.value = 1;
+      router.replace({
+        query: {
+          ...route.query,
+          page: undefined
+        }
+      });
+    }
+  }
 });
 
 function handleGlobalKeydown(e) {
