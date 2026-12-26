@@ -7,6 +7,8 @@ import WishlistView from '../views/WishlistView.vue';
 import BookDetailView from '../views/BookDetailView.vue';
 import ReadBookView from '../views/ReadBookView.vue';
 import LoginView from '../views/LoginView.vue';
+import PrivacyPolicyView from '../views/PrivacyPolicyView.vue';
+import TermsOfServiceView from '../views/TermsOfServiceView.vue';
 
 import MyBorrowingsView from '../views/MyBorrowingsView.vue';
 import ProfileView from '../views/ProfileView.vue';
@@ -55,6 +57,16 @@ const routes = [
     path: '/login',
     name: 'login',
     component: LoginView
+  },
+  {
+    path: '/privacy',
+    name: 'privacy',
+    component: PrivacyPolicyView
+  },
+  {
+    path: '/terms',
+    name: 'terms',
+    component: TermsOfServiceView
   },
 
   {
