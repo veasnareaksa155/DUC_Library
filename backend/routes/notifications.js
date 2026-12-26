@@ -1,5 +1,5 @@
 const express = require('express');
-const { authenticateToken } = require('../middleware/auth');
+const { authenticateToken, requireAdmin } = require('../middleware/auth');
 const ORM = require('../googleSheetsORM');
 const { v4: uuidv4 } = require('uuid');
 
@@ -21,8 +21,8 @@ router.get('/', authenticateToken, async (req, res) => {
   }
 });
 
-// POST a new notification (Admins or System only, usually)
-router.post('/', authenticateToken, async (req, res) => {
+// POST a new notification (Admins only)
+router.post('/', authenticateToken, requireAdmin, async (req, res) => {
   try {
     // Basic authorization check if needed. We assume only admins or the system can send to other users.
     const { title, message, type, target_user_id } = req.body;

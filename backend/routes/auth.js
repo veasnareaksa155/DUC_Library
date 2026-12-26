@@ -1,7 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { JWT_SECRET, authenticateToken } = require('../middleware/auth');
+const { JWT_SECRET, authenticateToken, requireAdmin } = require('../middleware/auth');
 const { getServiceAccountEmail } = require('../googleSheets');
 const ORM = require('../googleSheetsORM');
 const cloudinary = require('cloudinary').v2;
@@ -504,8 +504,8 @@ router.delete('/sessions/:id', authenticateToken, async (req, res) => {
   }
 });
 
-// Trigger Google Sheet Students Sync (Admin or System)
-router.post('/sync-sheet', async (req, res) => {
+// Trigger Google Sheet Students Sync (Admin only)
+router.post('/sync-sheet', authenticateToken, requireAdmin, async (req, res) => {
   // Sync is no longer needed since Google Sheets is the DB
   res.json({
     message: `Sync is no longer needed. The database is already Google Sheets!`,
@@ -514,8 +514,8 @@ router.post('/sync-sheet', async (req, res) => {
   });
 });
 
-// Get Service Account Email info
-router.get('/service-account', (req, res) => {
+// Get Service Account Email info (Admin only)
+router.get('/service-account', authenticateToken, requireAdmin, (req, res) => {
   const email = getServiceAccountEmail();
   res.json({
     service_account_email: email,

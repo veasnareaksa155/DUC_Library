@@ -16,6 +16,10 @@ function authenticateToken(req, res, next) {
       return res.status(403).json({ message: 'Invalid or expired token.' });
     }
     
+    if (decodedUser.is_2fa_temp) {
+      return res.status(401).json({ message: 'Two-factor authentication verification required.' });
+    }
+
     // Check session status if session_id is present
     if (decodedUser.session_id) {
       try {
@@ -27,6 +31,7 @@ function authenticateToken(req, res, next) {
         }
       } catch (e) {
         console.error('Session validation error:', e);
+        return res.status(500).json({ message: 'Session validation failed.' });
       }
     }
     
