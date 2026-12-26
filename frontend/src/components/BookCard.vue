@@ -1,50 +1,50 @@
 <template>
-  <div class="group flex flex-col h-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl overflow-hidden transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] dark:hover:shadow-[0_8px_30px_rgb(0,0,0,0.3)] hover:-translate-y-1">
+  <div class="group flex flex-col h-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-lg)] overflow-hidden transition-colors duration-200 hover:border-[var(--border-strong)]">
     
     <!-- Cover Image Section -->
     <div class="p-3 pb-0">
-      <div @click="goToDetails" class="relative w-full aspect-[4/5] bg-[var(--bg-secondary)] dark:bg-[var(--bg-input)] rounded-lg overflow-hidden cursor-pointer flex items-center justify-center p-4">
+      <div @click="goToDetails" class="relative w-full aspect-[4/5] bg-[var(--bg-secondary)] rounded-[var(--radius-md)] overflow-hidden cursor-pointer flex items-center justify-center p-4">
         
-        <img :src="book.cover_url || fallbackCover" :alt="book.title" class="h-[95%] w-auto object-contain shadow-lg transition-transform duration-500 group-hover:scale-105" loading="lazy" decoding="async" />
+        <img :src="book.cover_url || fallbackCover" :alt="book.title" class="h-[94%] w-auto object-contain shadow-[0_6px_18px_rgba(0,0,0,0.16)] transition-transform duration-300 group-hover:scale-[1.02]" loading="lazy" decoding="async" />
 
         <!-- Wishlist Heart Button -->
         <button 
           @click.stop="handleWishlistToggle" 
-          class="absolute top-2.5 right-2.5 h-8 px-2 min-w-[32px] rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] flex items-center justify-center gap-1.5 cursor-pointer z-10 transition-all duration-200 shadow-sm hover:text-red-500 hover:border-red-500/30"
-          :class="{ 'text-red-500': isSaved }"
+          class="absolute top-2 right-2 h-7 px-1.5 min-w-[28px] rounded-[var(--radius-sm)] bg-[var(--bg-card)]/95 border border-[var(--border-color)] text-[var(--text-muted)] flex items-center justify-center gap-1 cursor-pointer z-10 transition-colors hover:text-[var(--danger)] hover:border-[var(--danger)]/40"
+          :class="{ '!text-[var(--danger)]': isSaved }"
           :title="isSaved ? 'Remove from Wishlist' : 'Add to Wishlist'"
         >
-          <Heart :size="15" :fill="isSaved ? 'currentColor' : 'none'" />
-          <span v-if="book.wishlist_count > 0" class="text-[0.75rem] font-bold tabular-nums">{{ book.wishlist_count }}</span>
+          <Heart :size="13" :fill="isSaved ? 'currentColor' : 'none'" />
+          <span v-if="book.wishlist_count > 0" class="text-[0.7rem] font-semibold tabular-nums">{{ book.wishlist_count }}</span>
         </button>
         
         <!-- Availability Indicator -->
-        <div class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] px-2 py-1 rounded-md shadow-sm z-10 text-[0.7rem] font-bold">
-          <span class="w-1.5 h-1.5 rounded-full" :class="book.copies_available > 0 ? 'bg-emerald-500' : 'bg-red-500'"></span>
+        <div class="absolute bottom-2 right-2 inline-flex items-center gap-1.5 bg-[var(--bg-card)]/95 border border-[var(--border-color)] text-[var(--text-primary)] px-2 py-0.5 rounded-[var(--radius-sm)] z-10 text-[0.68rem] font-semibold tabular-nums">
+          <span class="w-1.5 h-1.5 rounded-full" :class="book.copies_available > 0 ? 'bg-[var(--success)]' : 'bg-[var(--danger)]'"></span>
           {{ book.copies_available > 0 ? book.copies_available : 'Out' }}
         </div>
       </div>
     </div>
 
     <!-- Details Section -->
-    <div class="p-4 pt-4 flex flex-col flex-1">
-      <div class="text-[0.65rem] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 line-clamp-1" :style="(localeStore.currentLang === 'km' && book.category_name_km) ? 'font-family: \'Siemreab\', sans-serif;' : ''">
+    <div class="p-3.5 pt-3 flex flex-col flex-1">
+      <div class="text-[0.64rem] font-semibold uppercase tracking-[0.09em] text-[var(--accent-gold)] mb-1 line-clamp-1" :style="(localeStore.currentLang === 'km' && book.category_name_km) ? 'font-family: \'Siemreab\', sans-serif;' : ''">
         {{ (localeStore.currentLang === 'km' && book.category_name_km) ? book.category_name_km : (book.category_name || 'General') }}
       </div>
-      <h3 @click="goToDetails" class="text-[0.95rem] font-bold text-[var(--text-primary)] leading-[28px] mb-4 line-clamp-2 cursor-pointer hover:text-[var(--text-muted)] transition-colors py-1" :title="book.title">{{ book.title }}</h3>
+      <h3 @click="goToDetails" class="font-serif-classic text-[0.92rem] font-bold text-[var(--text-primary)] leading-[1.45] mb-3.5 line-clamp-2 cursor-pointer hover:text-[var(--accent-primary)] transition-colors" :title="book.title">{{ book.title }}</h3>
 
       <!-- Action Buttons -->
-      <div class="flex items-center gap-2 mt-auto">
-        <button @click.stop="handleRead" class="flex-1 inline-flex whitespace-nowrap items-center justify-center gap-1.5 px-2 py-2 rounded-md bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-90 text-[0.8rem] font-bold transition-all shadow-sm active:scale-95 border-none cursor-pointer">
-          <BookOpenCheck :size="16" class="shrink-0" />
+      <div class="flex items-center gap-2 mt-auto pt-2 border-t border-[var(--border-color)]">
+        <button @click.stop="handleRead" class="classic-btn-primary flex-1 inline-flex whitespace-nowrap items-center justify-center gap-1.5 px-2 py-1.5 text-[0.78rem] cursor-pointer">
+          <BookOpenCheck :size="14" class="shrink-0" />
           <span class="truncate">{{ localeStore.t('read') || 'Read' }}</span>
         </button>
         <button 
           @click.stop="handleBorrow" 
-          class="flex-1 inline-flex whitespace-nowrap items-center justify-center gap-1.5 px-2 py-2 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] text-[0.8rem] font-bold transition-all shadow-sm active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          class="classic-btn-secondary flex-1 inline-flex whitespace-nowrap items-center justify-center gap-1.5 px-2 py-1.5 text-[0.78rem] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
           :disabled="book.copies_available <= 0"
         >
-          <BookmarkPlus :size="16" class="shrink-0" />
+          <BookmarkPlus :size="14" class="shrink-0" />
           <span class="truncate">{{ localeStore.t('borrow') || 'Borrow' }}</span>
         </button>
       </div>

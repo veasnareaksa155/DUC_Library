@@ -1,132 +1,120 @@
 <template>
-  <div class="max-w-[1280px] mx-auto px-6 pb-16 pt-10">
-    <header class="mb-8">
+  <div class="max-w-[1280px] mx-auto px-6 pb-16 pt-8 max-sm:px-4 max-sm:pt-5">
+    <header class="mb-7 pb-5 border-b border-[var(--border-color)]">
       <div>
-        <h1 class="text-[2.2rem] font-extrabold text-[var(--text-primary)] mb-1">{{ localeStore.t('myBorrowingsTitle') }}</h1>
-        <p class="text-[var(--text-secondary)]">{{ localeStore.t('myBorrowingsSubtitle') }}</p>
+        <span class="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold)] block mb-1">Member Record</span>
+        <h1 class="font-serif-classic text-[1.95rem] font-bold text-[var(--text-primary)] mb-1 tracking-tight">{{ localeStore.t('myBorrowingsTitle') }}</h1>
+        <p class="text-[0.92rem] text-[var(--text-secondary)]">{{ localeStore.t('myBorrowingsSubtitle') }}</p>
       </div>
     </header>
 
     <!-- Tab Filters -->
-    <div v-if="borrowingsStore.myBorrowings.length > 0 && !borrowingsStore.loading" class="flex items-center gap-2 mb-8 overflow-x-auto hide-scrollbar w-full pb-1">
-      <button @click="setTab('all')" class="px-4 py-1.5 rounded-md text-[0.85rem] font-medium transition-colors border whitespace-nowrap cursor-pointer shrink-0" :class="activeTab === 'all' ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] border-transparent' : 'bg-transparent border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)]'">{{ localeStore.t('allBorrowings') }}</button>
-      <button @click="setTab('active')" class="px-4 py-1.5 rounded-md text-[0.85rem] font-medium transition-colors border whitespace-nowrap cursor-pointer shrink-0" :class="activeTab === 'active' ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] border-transparent' : 'bg-transparent border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)]'">{{ localeStore.t('active') }}</button>
-      <button @click="setTab('returned')" class="px-4 py-1.5 rounded-md text-[0.85rem] font-medium transition-colors border whitespace-nowrap cursor-pointer shrink-0" :class="activeTab === 'returned' ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] border-transparent' : 'bg-transparent border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)]'">{{ localeStore.t('returned') }}</button>
-      <button @click="setTab('rejected')" class="px-4 py-1.5 rounded-md text-[0.85rem] font-medium transition-colors border whitespace-nowrap cursor-pointer shrink-0" :class="activeTab === 'rejected' ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] border-transparent' : 'bg-transparent border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)]'">{{ localeStore.t('rejected') }}</button>
+    <div v-if="borrowingsStore.myBorrowings.length > 0 && !borrowingsStore.loading" class="flex items-center gap-1.5 mb-7 overflow-x-auto scrollbar-none w-full pb-1">
+      <button @click="setTab('all')" class="px-3.5 py-1.5 rounded-[var(--radius-md)] text-[0.83rem] font-medium transition-colors whitespace-nowrap cursor-pointer shrink-0" :class="activeTab === 'all' ? 'classic-btn-primary' : 'bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'">{{ localeStore.t('allBorrowings') }}</button>
+      <button @click="setTab('active')" class="px-3.5 py-1.5 rounded-[var(--radius-md)] text-[0.83rem] font-medium transition-colors whitespace-nowrap cursor-pointer shrink-0" :class="activeTab === 'active' ? 'classic-btn-primary' : 'bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'">{{ localeStore.t('active') }}</button>
+      <button @click="setTab('returned')" class="px-3.5 py-1.5 rounded-[var(--radius-md)] text-[0.83rem] font-medium transition-colors whitespace-nowrap cursor-pointer shrink-0" :class="activeTab === 'returned' ? 'classic-btn-primary' : 'bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'">{{ localeStore.t('returned') }}</button>
+      <button @click="setTab('rejected')" class="px-3.5 py-1.5 rounded-[var(--radius-md)] text-[0.83rem] font-medium transition-colors whitespace-nowrap cursor-pointer shrink-0" :class="activeTab === 'rejected' ? 'classic-btn-primary' : 'bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'">{{ localeStore.t('rejected') }}</button>
     </div>
 
     <!-- Skeleton Loading State -->
-    <div v-if="borrowingsStore.loading" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div v-for="n in 4" :key="n" class="flex gap-5 p-5 bg-[var(--bg-card)] rounded-lg border border-[var(--border-color)] shadow-sm max-sm:p-4 max-sm:gap-4">
-        <!-- Skeleton Cover -->
-        <div class="w-[90px] h-[130px] max-sm:w-[75px] max-sm:h-[110px] bg-slate-200 dark:bg-slate-700 rounded-md animate-pulse shrink-0"></div>
-        
+    <div v-if="borrowingsStore.loading" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div v-for="n in 4" :key="n" class="flex gap-5 p-5 bg-[var(--bg-card)] rounded-[var(--radius-lg)] border border-[var(--border-color)] max-sm:p-4 max-sm:gap-4 animate-pulse">
+        <div class="w-[86px] h-[122px] bg-[var(--bg-secondary)] rounded-[var(--radius-sm)] shrink-0"></div>
         <div class="flex-1 flex flex-col min-w-0">
           <div class="flex justify-between items-start mb-3">
-            <div class="w-16 h-4 bg-slate-200 dark:bg-slate-700 rounded animate-pulse"></div>
-            <div class="w-24 h-3 bg-slate-200 dark:bg-slate-700 rounded animate-pulse mt-1"></div>
+            <div class="w-16 h-4 bg-[var(--bg-secondary)] rounded"></div>
+            <div class="w-24 h-3 bg-[var(--bg-secondary)] rounded mt-1"></div>
           </div>
-          <div class="w-3/4 h-5 bg-slate-200 dark:bg-slate-700 rounded animate-pulse mb-2"></div>
-          <div class="w-1/2 h-4 bg-slate-200 dark:bg-slate-700 rounded animate-pulse mb-5"></div>
-          
-          <!-- Skeleton Due Date -->
-          <div class="flex items-center gap-2 mb-4">
-            <div class="w-4 h-4 bg-slate-200 dark:bg-slate-700 rounded-full animate-pulse"></div>
-            <div class="w-28 h-3 bg-slate-200 dark:bg-slate-700 rounded animate-pulse"></div>
-          </div>
-          
-          <!-- Skeleton Buttons -->
+          <div class="w-3/4 h-5 bg-[var(--bg-secondary)] rounded mb-2"></div>
+          <div class="w-1/2 h-4 bg-[var(--bg-secondary)] rounded mb-5"></div>
+          <div class="w-28 h-3 bg-[var(--bg-secondary)] rounded mb-4"></div>
           <div class="flex gap-3 mt-auto pt-2">
-            <div class="flex-1 h-9 bg-slate-200 dark:bg-slate-700 rounded-md animate-pulse"></div>
-            <div class="flex-1 h-9 bg-slate-200 dark:bg-slate-700 rounded-md animate-pulse"></div>
+            <div class="flex-1 h-9 bg-[var(--bg-secondary)] rounded-[var(--radius-md)]"></div>
           </div>
         </div>
       </div>
     </div>
 
-    <div v-else-if="filteredBorrowings.length === 0" class="text-center py-24 text-[var(--text-muted)] bg-transparent">
-      <BookmarkX :size="64" stroke-width="1.5" class="text-indigo-400 opacity-40 mx-auto mb-4 drop-shadow-sm" />
-      <h3 class="text-lg font-bold mb-1 text-[var(--text-primary)]">{{ borrowingsStore.myBorrowings.length === 0 ? localeStore.t('noActiveBorrowings') : localeStore.t('noBooksFound') }}</h3>
-      <p class="text-[0.9rem]">{{ borrowingsStore.myBorrowings.length === 0 ? localeStore.t('noActiveBorrowingsSub') : localeStore.t('noBooksMatch') }}</p>
+    <div v-else-if="filteredBorrowings.length === 0" class="text-center py-20 text-[var(--text-muted)]">
+      <BookmarkX :size="48" stroke-width="1.5" class="text-[var(--text-muted)] opacity-50 mx-auto mb-4" />
+      <h3 class="font-serif-classic text-[1.2rem] font-bold mb-1.5 text-[var(--text-primary)]">{{ borrowingsStore.myBorrowings.length === 0 ? localeStore.t('noActiveBorrowings') : localeStore.t('noBooksFound') }}</h3>
+      <p class="text-[0.9rem] text-[var(--text-secondary)]">{{ borrowingsStore.myBorrowings.length === 0 ? localeStore.t('noActiveBorrowingsSub') : localeStore.t('noBooksMatch') }}</p>
       
-      <button v-if="activeTab !== 'all' && borrowingsStore.myBorrowings.length > 0" @click="setTab('all')" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 hover:-translate-y-px hover:shadow-md px-4 py-2 text-sm mt-4">
+      <button v-if="activeTab !== 'all' && borrowingsStore.myBorrowings.length > 0" @click="setTab('all')" class="classic-btn-primary inline-flex items-center justify-center gap-2 px-5 py-2 text-[0.86rem] mt-5 cursor-pointer">
         {{ localeStore.t('viewAllBorrowings') }}
       </button>
-      <router-link v-else to="/" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 hover:-translate-y-px hover:shadow-md px-4 py-2 text-sm mt-4">
-        <Library :size="16" /> {{ localeStore.t('browseCatalog') }}
+      <router-link v-else to="/" class="classic-btn-primary inline-flex items-center justify-center gap-2 px-5 py-2 text-[0.86rem] mt-5 no-underline">
+        <Library :size="15" /> {{ localeStore.t('browseCatalog') }}
       </router-link>
     </div>
 
-    <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div v-for="item in paginatedBorrowings" :key="item.id" class="group flex gap-5 p-5 bg-[var(--bg-card)] rounded-lg border border-[var(--border-color)] shadow-sm hover:border-indigo-500/50 hover:shadow-md transition-all duration-200 max-sm:p-4 max-sm:gap-4 relative overflow-hidden">
+    <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div v-for="item in paginatedBorrowings" :key="item.id" class="flex gap-5 p-5 bg-[var(--bg-card)] rounded-[var(--radius-lg)] border border-[var(--border-color)] hover:border-[var(--border-strong)] transition-colors max-sm:p-4 max-sm:gap-4 relative">
         
         <!-- Book Cover -->
         <div class="relative shrink-0 self-start">
-          <img :src="item.book_cover || fallbackCover" :alt="item.book_title" class="w-[90px] h-[130px] max-sm:w-[75px] max-sm:h-[110px] object-contain rounded-md border border-[var(--border-color)] bg-[var(--bg-input)]" />
+          <img :src="item.book_cover || fallbackCover" :alt="item.book_title" class="w-[86px] h-[122px] max-sm:w-[72px] max-sm:h-[104px] object-contain rounded-[var(--radius-sm)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-1" />
         </div>
         
         <div class="flex-1 flex flex-col relative z-10 min-w-0">
-          <div class="flex justify-between items-start mb-2 flex-wrap gap-2">
+          <div class="flex justify-between items-center mb-2 flex-wrap gap-2">
             <!-- Status Badge -->
-            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-[0.7rem] font-bold uppercase tracking-wider rounded border" :class="[
-              item.status === 'returned' ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400' : 
-              item.status === 'approved' ? 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20 dark:text-indigo-400' : 
-              'bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400'
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.06em] rounded-[var(--radius-sm)] border" :class="[
+              item.status === 'returned' ? 'bg-[var(--success-bg)] text-[var(--success)] border-[var(--success)]/25' : 
+              item.status === 'approved' ? 'bg-[var(--info-bg)] text-[var(--info)] border-[var(--info)]/25' : 
+              item.status === 'rejected' ? 'bg-[var(--danger-bg)] text-[var(--danger)] border-[var(--danger)]/25' :
+              'bg-[var(--warning-bg)] text-[var(--warning)] border-[var(--warning)]/25'
             ]">
               <span class="w-1.5 h-1.5 rounded-full" :class="[
-                item.status === 'returned' ? 'bg-emerald-500' : 
-                item.status === 'approved' ? 'bg-indigo-500' : 
-                'bg-amber-500'
+                item.status === 'returned' ? 'bg-[var(--success)]' : 
+                item.status === 'approved' ? 'bg-[var(--info)]' : 
+                item.status === 'rejected' ? 'bg-[var(--danger)]' :
+                'bg-[var(--warning)]'
               ]"></span>
               {{ localeStore.t(item.status) || item.status }}
             </span>
-            <span class="text-[0.7rem] font-semibold text-[var(--text-muted)] mt-1 tracking-tight">REQ: {{ formatDate(item.borrow_date) }}</span>
+            <span class="text-[0.7rem] font-medium text-[var(--text-muted)] tabular-nums">REQ: {{ formatDate(item.borrow_date) }}</span>
           </div>
 
-          <h3 class="text-[1.05rem] font-bold text-[var(--text-primary)] py-1 leading-normal pb-1.5 truncate">{{ item.book_title }}</h3>
-          <p class="text-[0.85rem] font-medium text-[var(--text-secondary)] mb-4 truncate">{{ localeStore.t('by') }} {{ item.book_author }}</p>
+          <h3 class="font-serif-classic text-[1.05rem] font-bold text-[var(--text-primary)] leading-snug mb-1 truncate">{{ item.book_title }}</h3>
+          <p class="text-[0.84rem] text-[var(--text-secondary)] mb-3 truncate">{{ localeStore.t('by') }} {{ item.book_author }}</p>
 
-          <!-- Minimal Due Date -->
-          <div class="flex items-center gap-2 mb-4">
-            <Calendar :size="15" class="text-[var(--text-muted)] shrink-0" />
-            <div class="flex items-baseline gap-2">
-              <span class="text-[0.75rem] font-bold uppercase tracking-wide text-[var(--text-muted)]">{{ localeStore.t('dueDate') || 'Due:' }}</span>
-              <span class="text-[0.85rem] font-semibold text-[var(--text-primary)]">{{ formatDate(item.due_date) }}</span>
-            </div>
+          <!-- Due Date -->
+          <div class="flex items-center gap-2 mb-3 text-[0.82rem]">
+            <Calendar :size="14" class="text-[var(--text-muted)] shrink-0" />
+            <span class="text-[0.72rem] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">{{ localeStore.t('dueDate') || 'Due:' }}</span>
+            <span class="font-medium text-[var(--text-primary)] tabular-nums">{{ formatDate(item.due_date) }}</span>
           </div>
 
-          <div v-if="item.admin_notes" class="flex items-start gap-2 text-[0.8rem] text-amber-600 dark:text-amber-400 bg-amber-500/5 px-3 py-2 rounded-md mb-4 border border-amber-500/20">
-            <Info :size="14" class="shrink-0 mt-0.5" /> <span><strong class="font-bold">{{ localeStore.t('note') }}</strong> {{ item.admin_notes }}</span>
+          <div v-if="item.admin_notes" class="flex items-start gap-2 text-[0.79rem] text-[var(--warning)] bg-[var(--warning-bg)] px-3 py-2 rounded-[var(--radius-sm)] mb-3 border border-[var(--warning)]/25">
+            <Info :size="14" class="shrink-0 mt-0.5" /> <span><strong class="font-semibold">{{ localeStore.t('note') }}</strong> {{ item.admin_notes }}</span>
           </div>
 
           <!-- Actions -->
-          <div class="flex gap-3 mt-auto pt-2">
+          <div class="flex gap-2.5 mt-auto pt-3 border-t border-[var(--border-color)]">
             <button 
               @click="router.push(`/read/${item.book_id}`)" 
-              class="flex-1 flex items-center justify-center gap-2 h-9 bg-transparent border border-[var(--border-color)] text-[var(--text-primary)] rounded-md text-[0.8rem] font-bold hover:bg-[var(--bg-card-hover)] hover:border-[var(--text-secondary)] transition-colors cursor-pointer">
-              <BookOpen :size="15" /> {{ localeStore.t('read') }}
+              class="classic-btn-secondary flex-1 flex items-center justify-center gap-1.5 h-8 text-[0.8rem] cursor-pointer">
+              <BookOpen :size="14" /> {{ localeStore.t('read') }}
             </button>
-
-
           </div>
         </div>
       </div>
     </div>
     <!-- Pagination -->
-    <!-- Pagination -->
-    <div v-if="totalPages > 1 && !borrowingsStore.loading" class="flex justify-center items-center gap-2 mt-12 mb-4">
-      <button @click="prevPage" :disabled="currentPage === 1" class="w-9 h-9 rounded-md flex items-center justify-center bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-primary)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors">
-        <ChevronLeft :size="18" />
+    <div v-if="totalPages > 1 && !borrowingsStore.loading" class="flex justify-center items-center gap-2 mt-10 mb-4">
+      <button @click="prevPage" :disabled="currentPage === 1" class="w-8 h-8 rounded-[var(--radius-md)] flex items-center justify-center bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors">
+        <ChevronLeft :size="16" />
       </button>
 
       <div class="flex items-center gap-1">
-        <button v-for="page in totalPages" :key="page" @click="setPage(page)" class="w-9 h-9 rounded-md flex items-center justify-center text-[0.85rem] font-bold transition-colors cursor-pointer border" :class="currentPage === page ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] border-transparent' : 'bg-transparent border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:border-[var(--border-color)]'">
+        <button v-for="page in totalPages" :key="page" @click="setPage(page)" class="w-8 h-8 rounded-[var(--radius-md)] flex items-center justify-center text-[0.82rem] font-semibold transition-colors cursor-pointer" :class="currentPage === page ? 'classic-btn-primary' : 'bg-transparent border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'">
           {{ page }}
         </button>
       </div>
 
-      <button @click="nextPage" :disabled="currentPage === totalPages" class="w-9 h-9 rounded-md flex items-center justify-center bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-primary)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors">
-        <ChevronRight :size="18" />
+      <button @click="nextPage" :disabled="currentPage === totalPages" class="w-8 h-8 rounded-[var(--radius-md)] flex items-center justify-center bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors">
+        <ChevronRight :size="16" />
       </button>
     </div>
   </div>

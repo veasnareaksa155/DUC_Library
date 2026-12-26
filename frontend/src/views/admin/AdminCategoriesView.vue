@@ -1,25 +1,25 @@
-<template>
-  <main class="flex-1 py-8 px-10 pb-20 w-[calc(100%-280px)] max-w-none">
+﻿<template>
+  <main class="flex-1 py-8 px-10 pb-20 flex-1 min-w-0 max-w-none">
     <header class="flex justify-between items-end mb-10">
       <div>
         <h1 class="text-[2.5rem] font-extrabold tracking-tight mb-2 text-[var(--text-primary)]">
           {{ localeStore.t('categories') || 'Categories' }} 
-          <span class="bg-clip-text text-transparent bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500">{{ localeStore.t('categoriesManagement') }}</span>
+          <span class="bg-clip-text text-transparent bg-gradient-to-br from-[var(--accent-primary)] via-[var(--accent-primary)] to-pink-500">{{ localeStore.t('categoriesManagement') }}</span>
         </h1>
         <div class="flex items-center gap-3">
           <p class="text-[1.05rem] text-[var(--text-secondary)] m-0">{{ localeStore.t('categoriesManagementDesc') }}</p>
-          <span class="inline-flex items-center justify-center px-3 py-1 bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/20 text-purple-600 dark:text-purple-400 rounded-lg text-[0.85rem] font-bold shadow-sm whitespace-nowrap">
+          <span class="inline-flex items-center justify-center px-3 py-1 bg-[var(--bg-secondary)] dark:bg-[var(--accent-primary)]/10 border border-[var(--border-color)] dark:border-[var(--border-color)] text-[var(--accent-primary)] dark:text-[var(--accent-primary)] rounded-lg text-[0.85rem] font-bold shadow-sm whitespace-nowrap">
             <Tags :size="14" class="mr-1.5" />
             {{ rootCategories.length }} Root • {{ subCategoriesCount }} Sub
           </span>
-          <span class="inline-flex items-center justify-center px-3 py-1 bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-400 rounded-lg text-[0.85rem] font-bold shadow-sm whitespace-nowrap">
+          <span class="inline-flex items-center justify-center px-3 py-1 bg-[var(--bg-secondary)] dark:bg-[var(--accent-primary)]/10 border border-[var(--border-color)] dark:border-[var(--border-color)] text-[var(--accent-primary)] dark:text-[var(--accent-primary)] rounded-lg text-[0.85rem] font-bold shadow-sm whitespace-nowrap">
             <BookOpen :size="14" class="mr-1.5" />
             {{ totalCatalogBooks }} {{ localeStore.t('books') }}
           </span>
         </div>
       </div>
       <div class="flex items-center gap-3">
-        <button @click="openAddModal(null)" class="inline-flex items-center justify-center gap-2 font-bold rounded-xl transition-all duration-300 ease-out active:scale-95 bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-[0_8px_20px_rgba(99,102,241,0.3)] hover:shadow-[0_12px_25px_rgba(99,102,241,0.45)] hover:-translate-y-0.5 px-6 py-3.5 text-[0.95rem] cursor-pointer">
+        <button @click="openAddModal(null)" class="inline-flex items-center justify-center gap-2 font-bold rounded-xl transition-all duration-300 ease-out active:scale-95 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white shadow-[0_8px_20px_rgba(99,102,241,0.3)] hover:shadow-[0_12px_25px_rgba(99,102,241,0.45)] hover:-translate-y-0.5 px-6 py-3.5 text-[0.95rem] cursor-pointer">
           <Plus :size="20" stroke-width="2.5" /> {{ localeStore.t('addCategory') }}
         </button>
       </div>
@@ -43,7 +43,7 @@
             <tr v-if="booksStore.loading" class="border-b border-[var(--border-color)]">
               <td colspan="5" class="py-20 text-center text-[var(--text-muted)]">
                 <div class="flex flex-col items-center gap-4">
-                  <Loader2 class="animate-spin text-indigo-500" :size="40" />
+                  <Loader2 class="animate-spin text-[var(--accent-primary)]" :size="40" />
                   <span class="font-medium text-[1.1rem]">{{ localeStore.t('loadingCategories') }}</span>
                 </div>
               </td>
@@ -65,11 +65,11 @@
               :key="item.id"
               class="border-b border-[var(--border-color)] transition-all duration-200 group"
               :class="[
-                dragOverId === item.id ? 'ring-2 ring-inset ring-indigo-400 bg-indigo-50/60 dark:bg-indigo-500/10' : '',
+                dragOverId === item.id ? 'ring-2 ring-inset ring-[var(--accent-gold-soft)] bg-[var(--bg-secondary)] dark:bg-[var(--accent-primary)]/10' : '',
                 draggingId === item.id ? 'opacity-40 scale-[0.98]' : '',
-                item.level === 0 ? 'hover:bg-indigo-50/40 dark:hover:bg-indigo-500/5' : 
-                item.level === 1 ? 'bg-indigo-50/15 dark:bg-indigo-500/[0.02] hover:bg-indigo-50/40 dark:hover:bg-indigo-500/[0.05]' :
-                'bg-purple-50/20 dark:bg-purple-500/[0.04] hover:bg-purple-50/50 dark:hover:bg-purple-500/[0.07]'
+                item.level === 0 ? 'hover:bg-[var(--bg-secondary)] dark:hover:bg-[var(--accent-primary)]/5' : 
+                item.level === 1 ? 'bg-[var(--bg-secondary)] dark:bg-[var(--accent-primary)]/[0.02] hover:bg-[var(--bg-secondary)] dark:hover:bg-[var(--accent-primary)]/[0.05]' :
+                'bg-[var(--bg-secondary)] dark:bg-[var(--accent-primary)]/[0.04] hover:bg-[var(--bg-secondary)] dark:hover:bg-[var(--accent-primary)]/[0.07]'
               ]"
               draggable="true"
               @dragstart="onDragStart($event, item)"
@@ -81,7 +81,7 @@
               <!-- Drag Handle Column -->
               <td class="py-4 px-3 text-center">
                 <div
-                  class="w-8 h-8 mx-auto flex items-center justify-center rounded-lg text-slate-300 dark:text-slate-600 hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 cursor-grab active:cursor-grabbing transition-all"
+                  class="w-8 h-8 mx-auto flex items-center justify-center rounded-lg text-slate-300 dark:text-slate-600 hover:text-[var(--accent-primary)] hover:bg-[var(--bg-secondary)] dark:hover:bg-[var(--accent-primary)]/10 cursor-grab active:cursor-grabbing transition-all"
                   title="Drag to reorder"
                 >
                   <GripVertical :size="18" stroke-width="2" />
@@ -93,9 +93,9 @@
                 <div
                   class="rounded-xl flex items-center justify-center transition-all duration-300 shadow-sm"
                   :class="[
-                    item.level === 0 ? 'w-11 h-11 bg-white dark:bg-slate-800 border border-[var(--border-color)] text-indigo-500 group-hover:scale-110 group-hover:shadow-md' :
-                    item.level === 1 ? 'w-9 h-9 bg-white dark:bg-slate-800 border border-dashed border-purple-300 dark:border-purple-500/30 text-purple-500 group-hover:scale-105' :
-                    'w-8 h-8 bg-white dark:bg-slate-800 border border-dotted border-pink-300 dark:border-pink-500/30 text-pink-500 group-hover:scale-105'
+                    item.level === 0 ? 'w-11 h-11 bg-white dark:bg-slate-800 border border-[var(--border-color)] text-[var(--accent-primary)] group-hover:scale-110 group-hover:shadow-md' :
+                    item.level === 1 ? 'w-9 h-9 bg-white dark:bg-slate-800 border border-dashed border-[var(--border-color)] dark:border-[var(--border-color)] text-[var(--accent-primary)] group-hover:scale-105' :
+                    'w-8 h-8 bg-white dark:bg-slate-800 border border-dotted border-[var(--border-color)] dark:border-[var(--border-color)] text-[var(--accent-gold)] group-hover:scale-105'
                   ]"
                 >
                   <component :is="getIconComponent(item.icon)" :size="item.level === 0 ? 20 : (item.level === 1 ? 16 : 14)" stroke-width="2.5" />
@@ -114,7 +114,7 @@
                   <button
                     v-if="item.hasChildren"
                     @click="toggleExpand(item.id)"
-                    class="w-6 h-6 flex items-center justify-center text-[var(--text-muted)] hover:text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 rounded transition-all cursor-pointer shrink-0"
+                    class="w-6 h-6 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-secondary)] dark:hover:bg-[var(--accent-primary)]/10 rounded transition-all cursor-pointer shrink-0"
                     :title="item.isExpanded ? 'Collapse sub-categories' : 'Expand sub-categories'"
                   >
                     <ChevronDown :size="16" :class="item.isExpanded ? '' : '-rotate-90'" class="transition-transform duration-200" />
@@ -125,9 +125,9 @@
                   <span
                     class="font-bold transition-colors"
                     :class="[
-                      item.level === 0 ? 'text-[1.05rem] font-extrabold text-[var(--text-primary)] group-hover:text-indigo-600 dark:group-hover:text-indigo-400' :
-                      item.level === 1 ? 'text-[0.96rem] text-[var(--text-primary)]/90 group-hover:text-indigo-600 dark:group-hover:text-indigo-400' :
-                      'text-[0.9rem] text-[var(--text-secondary)] group-hover:text-indigo-600 dark:group-hover:text-indigo-400'
+                      item.level === 0 ? 'text-[1.05rem] font-extrabold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] dark:group-hover:text-[var(--accent-primary)]' :
+                      item.level === 1 ? 'text-[0.96rem] text-[var(--text-primary)]/90 group-hover:text-[var(--accent-primary)] dark:group-hover:text-[var(--accent-primary)]' :
+                      'text-[0.9rem] text-[var(--text-secondary)] group-hover:text-[var(--accent-primary)] dark:group-hover:text-[var(--accent-primary)]'
                     ]"
                     :style="(localeStore.currentLang === 'km' && item.name_km) ? 'font-family: \'Siemreab\', sans-serif;' : ''"
                   >
@@ -138,7 +138,7 @@
                   <span
                     v-if="item.level > 0"
                     class="text-[0.62rem] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap"
-                    :class="item.level === 1 ? 'bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 text-indigo-500' : 'bg-pink-50 dark:bg-pink-500/10 border border-pink-200 dark:border-pink-500/20 text-pink-500'"
+                    :class="item.level === 1 ? 'bg-[var(--bg-secondary)] dark:bg-[var(--accent-primary)]/10 border border-[var(--border-color)] dark:border-[var(--border-color)] text-[var(--accent-primary)]' : 'bg-pink-50 dark:bg-[var(--accent-gold-soft)] border border-[var(--border-color)] dark:border-[var(--border-color)] text-[var(--accent-gold)]'"
                   >
                     {{ item.level === 1 ? 'sub' : `sub-L${item.level}` }}
                   </span>
@@ -146,7 +146,7 @@
                   <!-- Child count badge if has children -->
                   <span
                     v-if="item.hasChildren"
-                    class="text-[0.72rem] font-bold px-2 py-0.5 bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/20 text-purple-600 dark:text-purple-400 rounded-full whitespace-nowrap"
+                    class="text-[0.72rem] font-bold px-2 py-0.5 bg-[var(--bg-secondary)] dark:bg-[var(--accent-primary)]/10 border border-[var(--border-color)] dark:border-[var(--border-color)] text-[var(--accent-primary)] dark:text-[var(--accent-primary)] rounded-full whitespace-nowrap"
                   >
                     {{ item.childCount }} sub
                   </span>
@@ -166,7 +166,7 @@
                   <span
                     class="inline-flex items-center justify-center px-3.5 py-1 rounded-full text-[0.82rem] font-bold shadow-sm whitespace-nowrap"
                     :class="item.hasChildren
-                      ? 'bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-400'
+                      ? 'bg-[var(--bg-secondary)] dark:bg-[var(--accent-primary)]/10 border border-[var(--border-color)] dark:border-[var(--border-color)] text-[var(--accent-primary)] dark:text-[var(--accent-primary)]'
                       : 'bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-600 dark:text-emerald-400'"
                     :title="item.hasChildren
                       ? `Total: ${item.total_book_count || 0} books (${item.book_count || 0} direct + ${(item.total_book_count || 0) - (item.book_count || 0)} in sub-categories)`
@@ -188,7 +188,7 @@
                   <button
                     @click="openAddModal(item)"
                     :title="`Add Sub-Category under &quot;${item.name}&quot;`"
-                    class="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400 hover:bg-purple-500 hover:text-white hover:border-purple-500 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
+                    class="w-9 h-9 rounded-xl bg-[var(--bg-secondary)] dark:bg-[var(--accent-primary)]/10 border border-[var(--border-color)] dark:border-[var(--border-color)] flex items-center justify-center text-[var(--accent-primary)] dark:text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white hover:border-[var(--border-color)] transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
                   >
                     <FolderPlus :size="16" stroke-width="2.5" />
                   </button>
@@ -220,7 +220,7 @@
       <div class="relative w-full max-w-[600px] bg-[var(--bg-card)] rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.2)] border border-[var(--border-color)] flex flex-col max-h-[90vh] overflow-hidden">
         <header class="flex justify-between items-center px-8 py-6 border-b border-[var(--border-color)] bg-[var(--bg-primary)] shrink-0">
           <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl flex items-center justify-center" :class="form.parent_id ? 'bg-purple-500/10 border border-purple-500/20 text-purple-500' : 'bg-indigo-500/10 border border-indigo-500/20 text-indigo-500'">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center" :class="form.parent_id ? 'bg-[var(--accent-primary)]/10 border border-[var(--border-color)] text-[var(--accent-primary)]' : 'bg-[var(--accent-primary)]/10 border border-[var(--border-color)] text-[var(--accent-primary)]'">
               <FolderPlus v-if="form.parent_id && !isEditing" :size="24" stroke-width="2.5" />
               <Tags v-else :size="24" stroke-width="2.5" />
             </div>
@@ -246,7 +246,7 @@
               </label>
               <div class="relative">
                 <FolderOpen :size="18" class="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
-                <select v-model="form.parent_id" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-2xl pl-11 pr-10 py-4 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all shadow-sm font-medium appearance-none cursor-pointer">
+                <select v-model="form.parent_id" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-2xl pl-11 pr-10 py-4 focus:outline-none focus:border-[var(--border-color)] focus:ring-4 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm font-medium appearance-none cursor-pointer">
                   <option value="">— Top-level Category (No parent) —</option>
                   <option v-for="cat in availableParents" :key="cat.id" :value="cat.id">
                     {{ (localeStore.currentLang === 'km' && cat.displayNameKm) ? cat.displayNameKm : cat.displayName }}
@@ -257,29 +257,29 @@
             </div>
 
             <div class="group">
-              <label class="block text-[0.85rem] font-bold text-[var(--text-secondary)] mb-2 uppercase tracking-wider group-focus-within:text-indigo-500 transition-colors">{{ localeStore.t('categoryNameReq') }}</label>
-              <input v-model="form.name" type="text" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-2xl px-5 py-4 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-medium text-[1.05rem]" required placeholder="e.g. Science Fiction" />
+              <label class="block text-[0.85rem] font-bold text-[var(--text-secondary)] mb-2 uppercase tracking-wider group-focus-within:text-[var(--accent-primary)] transition-colors">{{ localeStore.t('categoryNameReq') }}</label>
+              <input v-model="form.name" type="text" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-2xl px-5 py-4 focus:outline-none focus:border-[var(--border-color)] focus:ring-4 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-medium text-[1.05rem]" required placeholder="e.g. Science Fiction" />
             </div>
 
             <div class="group">
-              <label class="block text-[0.85rem] font-bold text-[var(--text-secondary)] mb-2 uppercase tracking-wider group-focus-within:text-indigo-500 transition-colors">{{ localeStore.t('categoryNameKmReq') }}</label>
-              <input v-model="form.name_km" type="text" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-2xl px-5 py-4 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-medium text-[1.05rem] font-khmer" placeholder="ឧ. ប្រលោមលោក" />
+              <label class="block text-[0.85rem] font-bold text-[var(--text-secondary)] mb-2 uppercase tracking-wider group-focus-within:text-[var(--accent-primary)] transition-colors">{{ localeStore.t('categoryNameKmReq') }}</label>
+              <input v-model="form.name_km" type="text" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-2xl px-5 py-4 focus:outline-none focus:border-[var(--border-color)] focus:ring-4 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-medium text-[1.05rem] font-khmer" placeholder="ឧ. ប្រលោមលោក" />
             </div>
 
             <div class="group">
-              <label class="block text-[0.85rem] font-bold text-[var(--text-secondary)] mb-2 uppercase tracking-wider group-focus-within:text-indigo-500 transition-colors">{{ localeStore.t('description') }}</label>
-              <textarea v-model="form.description" rows="3" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-2xl px-5 py-4 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-medium text-[1.05rem] resize-none" placeholder="..."></textarea>
+              <label class="block text-[0.85rem] font-bold text-[var(--text-secondary)] mb-2 uppercase tracking-wider group-focus-within:text-[var(--accent-primary)] transition-colors">{{ localeStore.t('description') }}</label>
+              <textarea v-model="form.description" rows="3" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-2xl px-5 py-4 focus:outline-none focus:border-[var(--border-color)] focus:ring-4 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-medium text-[1.05rem] resize-none" placeholder="..."></textarea>
             </div>
 
             <div class="group">
-              <label class="block text-[0.85rem] font-bold text-[var(--text-secondary)] mb-2 uppercase tracking-wider group-focus-within:text-indigo-500 transition-colors">{{ localeStore.t('iconNameLucide') }}</label>
+              <label class="block text-[0.85rem] font-bold text-[var(--text-secondary)] mb-2 uppercase tracking-wider group-focus-within:text-[var(--accent-primary)] transition-colors">{{ localeStore.t('iconNameLucide') }}</label>
               <div class="relative">
                 <div class="absolute left-5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]">
                   <component :is="getIconComponent(form.icon)" :size="20" />
                 </div>
-                <input v-model="form.icon" type="text" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-2xl pl-12 pr-5 py-4 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-mono text-[1rem]" placeholder="e.g. BookOpen, Globe, CPU" />
+                <input v-model="form.icon" type="text" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-2xl pl-12 pr-5 py-4 focus:outline-none focus:border-[var(--border-color)] focus:ring-4 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-mono text-[1rem]" placeholder="e.g. BookOpen, Globe, CPU" />
               </div>
-              <p class="text-[0.8rem] text-[var(--text-muted)] mt-2">{{ localeStore.t('enterValidIcon') }} <a href="https://lucide.dev/icons" target="_blank" class="text-indigo-500 hover:underline">{{ localeStore.t('lucideIconSet') }}</a>.</p>
+              <p class="text-[0.8rem] text-[var(--text-muted)] mt-2">{{ localeStore.t('enterValidIcon') }} <a href="https://lucide.dev/icons" target="_blank" class="text-[var(--accent-primary)] hover:underline">{{ localeStore.t('lucideIconSet') }}</a>.</p>
             </div>
 
             <div v-if="formError" class="p-4 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 font-bold rounded-2xl text-[0.95rem] flex items-center gap-3 shadow-sm">
@@ -289,7 +289,7 @@
 
           <footer class="flex justify-end gap-3 px-8 py-6 border-t border-[var(--border-color)] bg-[var(--bg-primary)] shrink-0">
             <button type="button" @click="isModalOpen = false" class="px-6 py-3 rounded-xl font-bold text-[var(--text-secondary)] bg-transparent hover:bg-gray-500/10 transition-all cursor-pointer">{{ localeStore.t('cancel') }}</button>
-            <button type="submit" :disabled="saving" class="px-8 py-3 rounded-xl font-bold text-white bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 transition-all shadow-[0_4px_15px_rgba(99,102,241,0.3)] flex items-center gap-2 hover:-translate-y-0.5 cursor-pointer">
+            <button type="submit" :disabled="saving" class="px-8 py-3 rounded-xl font-bold text-white bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] transition-all shadow-[0_4px_15px_rgba(99,102,241,0.3)] flex items-center gap-2 hover:-translate-y-0.5 cursor-pointer">
               <Save :size="20" stroke-width="2.5" :class="{ 'animate-pulse': saving }" />
               {{ saving ? localeStore.t('savingLabel') : localeStore.t('saveCategory') }}
             </button>
@@ -303,7 +303,7 @@
       <div class="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.2)] max-w-[460px] px-8 py-10 text-center">
         <div class="flex justify-center mb-6">
           <div class="w-20 h-20 rounded-full bg-red-50 dark:bg-red-500/10 border-4 border-red-100 dark:border-red-500/20 flex items-center justify-center relative overflow-hidden">
-            <div class="absolute inset-0 bg-red-500/20 animate-ping rounded-full"></div>
+            <div class="absolute inset-0 bg-red-500/20 hidden rounded-full"></div>
             <AlertTriangle :size="36" stroke-width="2.5" class="text-red-500 relative z-10" />
           </div>
         </div>
@@ -312,7 +312,7 @@
         <!-- Warning: Category has sub-categories -->
         <div v-if="categoryToDeleteHasChildren" class="mb-8">
           <p class="text-[0.95rem] text-[var(--text-secondary)] leading-relaxed mb-4">
-            Cannot delete <strong class="text-indigo-500">{{ categoryToDelete?.name }}</strong> — it contains sub-categories.
+            Cannot delete <strong class="text-[var(--accent-primary)]">{{ categoryToDelete?.name }}</strong> — it contains sub-categories.
           </p>
           <div class="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 p-4 rounded-2xl flex items-start gap-3 text-left">
             <AlertCircle class="text-amber-500 shrink-0 mt-0.5" :size="20" />
@@ -325,7 +325,7 @@
         <!-- Warning: Category has books -->
         <div v-else-if="categoryToDelete?.book_count > 0" class="mb-8">
           <p class="text-[0.95rem] text-[var(--text-secondary)] leading-relaxed mb-4">
-            Cannot delete <strong class="text-indigo-500">{{ categoryToDelete?.name }}</strong> — it has <strong>{{ categoryToDelete?.book_count }}</strong> book(s).
+            Cannot delete <strong class="text-[var(--accent-primary)]">{{ categoryToDelete?.name }}</strong> — it has <strong>{{ categoryToDelete?.book_count }}</strong> book(s).
           </p>
           <div class="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 p-4 rounded-2xl flex items-start gap-3 text-left">
             <AlertCircle class="text-amber-500 shrink-0 mt-0.5" :size="20" />

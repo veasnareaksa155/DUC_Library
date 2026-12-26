@@ -11,7 +11,7 @@
       @input="onInput(index, $event)"
       @keydown.delete="onDelete(index, $event)"
       @paste.prevent="onPaste"
-      class="w-10 h-14 sm:w-12 sm:h-16 p-0 bg-[var(--bg-card)] border-2 border-[var(--border-color)] text-[var(--text-primary)] text-2xl font-black text-center rounded-[14px] focus:outline-none focus:border-indigo-500 focus:shadow-[0_0_0_4px_rgba(99,102,241,0.1)] transition-all"
+      class="w-10 h-12 sm:w-12 sm:h-14 p-0 bg-[var(--bg-input)] border border-[var(--border-strong)] text-[var(--text-primary)] text-xl font-bold text-center rounded-[var(--radius-md)] focus:outline-none focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-gold-soft)] transition-colors tabular-nums"
     />
   </div>
 </template>

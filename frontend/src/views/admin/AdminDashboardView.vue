@@ -1,139 +1,101 @@
 <template>
-    <main class="flex-1 py-6 px-8 pb-16 w-[calc(100%-280px)] max-w-none">
-      <header class="flex justify-between items-end mb-8">
+    <main class="flex-1 min-w-0 py-7 px-8 pb-16 max-[900px]:px-4">
+      <header class="flex justify-between items-end mb-7 pb-5 border-b border-[var(--border-color)] flex-wrap gap-4">
         <div>
-          <span class="inline-flex items-center gap-1.5 text-[0.75rem] font-bold text-[#8b5cf6] uppercase tracking-[0.05em] mb-1.5"><ShieldCheck :size="14" /> {{ localeStore.t('adminPortal') }}</span>
-          <h1 class="text-[2.2rem] font-extrabold">{{ localeStore.t('overviewTitle') }}</h1>
-          <p class="text-[var(--text-secondary)]">{{ localeStore.t('overviewSubtitle') }}</p>
+          <span class="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold text-[var(--accent-gold)] uppercase tracking-[0.12em] mb-1"><ShieldCheck :size="13" /> {{ localeStore.t('adminPortal') }}</span>
+          <h1 class="font-serif-classic text-[1.9rem] font-bold text-[var(--text-primary)] tracking-tight leading-tight">{{ localeStore.t('overviewTitle') }}</h1>
+          <p class="text-[0.9rem] text-[var(--text-secondary)] mt-0.5">{{ localeStore.t('overviewSubtitle') }}</p>
         </div>
         <div class="header-actions">
-          <router-link to="/admin/books" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-[0.85rem] font-medium transition-colors flex items-center gap-2 shadow-sm">
-            <Plus :size="16" stroke-width="2" /> {{ localeStore.t('addNewBook') }}
+          <router-link to="/admin/books" class="classic-btn-primary px-4 py-2 text-[0.84rem] flex items-center gap-1.5 no-underline">
+            <Plus :size="15" /> {{ localeStore.t('addNewBook') }}
           </router-link>
         </div>
       </header>
 
-      <!-- Premium Glassmorphic Skeleton Loader -->
+      <!-- Clean Skeleton Loader -->
       <div v-if="borrowingsStore.loading && !borrowingsStore.dashboardStats" class="animate-pulse">
-        <!-- KPI Skeleton Grid -->
-        <section class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-5 mb-8">
-          <div v-for="i in 6" :key="'kpi-skel-'+i" class="flex items-center gap-5 p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-sm opacity-70">
-            <div class="w-12 h-12 rounded-[14px] bg-[var(--border-color)]"></div>
-            <div class="flex flex-col gap-2 flex-1">
-              <div class="h-7 bg-[var(--border-color)] rounded-md w-1/2"></div>
-              <div class="h-3 bg-[var(--border-color)] rounded-md w-3/4"></div>
-            </div>
+        <section class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4 mb-7">
+          <div v-for="i in 6" :key="'kpi-skel-'+i" class="p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-lg)]">
+            <div class="h-3 bg-[var(--bg-secondary)] rounded w-1/2 mb-3"></div>
+            <div class="h-8 bg-[var(--bg-secondary)] rounded w-1/3"></div>
           </div>
         </section>
 
-        <!-- Chart Skeleton -->
-        <div class="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-sm p-6 h-[300px] mb-8 opacity-70 flex flex-col gap-4">
-          <div class="h-6 bg-[var(--border-color)] rounded-md w-1/4"></div>
+        <div class="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-lg)] p-6 h-[280px] mb-7 flex flex-col gap-4">
+          <div class="h-5 bg-[var(--bg-secondary)] rounded w-1/4"></div>
           <div class="flex-1 border-b border-[var(--border-color)] flex items-end gap-2 pb-4">
-            <div v-for="i in 12" :key="'bar-'+i" class="flex-1 bg-[var(--border-color)] rounded-t-md" :style="{ height: `${Math.random() * 60 + 20}%` }"></div>
+            <div v-for="i in 12" :key="'bar-'+i" class="flex-1 bg-[var(--bg-secondary)] rounded-t-[var(--radius-sm)]" :style="{ height: `${Math.random() * 60 + 20}%` }"></div>
           </div>
         </div>
-
-        <!-- Table Skeleton -->
-        <section class="p-7 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-sm mt-8 opacity-70">
-          <div class="h-6 bg-[var(--border-color)] rounded-md w-1/4 mb-5"></div>
-          <div class="flex flex-col gap-3">
-            <div class="h-10 bg-[var(--border-color)] rounded-md w-full"></div>
-            <div v-for="i in 4" :key="'row-'+i" class="h-14 bg-[var(--border-color)] rounded-md w-full opacity-50"></div>
-          </div>
-        </section>
       </div>
 
       <template v-else-if="stats">
-        <!-- Premium Metrics KPI Grid -->
-        <section class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-6 mb-10">
+        <!-- Classic Metrics KPI Grid -->
+        <section class="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-4 mb-8">
           <!-- Physical Books -->
-          <div class="p-6 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_15px_40px_rgba(0,0,0,0.4)] transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute -right-10 -top-10 w-32 h-32 bg-indigo-500/10 dark:bg-indigo-500/20 rounded-full blur-3xl group-hover:bg-indigo-500/20 transition-colors duration-500"></div>
-            <div class="flex items-start justify-between mb-4 relative z-10">
-              <span class="text-[0.75rem] font-extrabold text-[var(--text-secondary)] uppercase tracking-[0.08em] mt-2">{{ localeStore.t('physicalBooks') || 'Physical Books' }}</span>
-              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-50 to-indigo-100/50 dark:from-indigo-500/20 dark:to-indigo-500/5 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-200/50 dark:border-indigo-500/30 shadow-inner group-hover:scale-105 transition-transform duration-300">
-                <BookOpen :size="22" stroke-width="2.5" />
-              </div>
+          <div class="p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-subtle)]">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[0.7rem] font-semibold text-[var(--text-muted)] uppercase tracking-[0.09em]">{{ localeStore.t('physicalBooks') || 'Physical Books' }}</span>
+              <BookOpen :size="16" class="text-[var(--accent-primary)]" />
             </div>
-            <span class="text-[2.5rem] font-black text-[var(--text-primary)] tracking-tight leading-none relative z-10">{{ stats.total_physical_books }}</span>
+            <span class="font-serif-classic text-[2rem] font-bold text-[var(--text-primary)] tracking-tight leading-none tabular-nums">{{ stats.total_physical_books }}</span>
           </div>
 
           <!-- Digital Books -->
-          <div class="p-6 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_15px_40px_rgba(0,0,0,0.4)] transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute -right-10 -top-10 w-32 h-32 bg-purple-500/10 dark:bg-purple-500/20 rounded-full blur-3xl group-hover:bg-purple-500/20 transition-colors duration-500"></div>
-            <div class="flex items-start justify-between mb-4 relative z-10">
-              <span class="text-[0.75rem] font-extrabold text-[var(--text-secondary)] uppercase tracking-[0.08em] mt-2">{{ localeStore.t('digitalBooks') || 'Digital Books' }}</span>
-              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-50 to-purple-100/50 dark:from-purple-500/20 dark:to-purple-500/5 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 border border-purple-200/50 dark:border-purple-500/30 shadow-inner group-hover:scale-105 transition-transform duration-300">
-                <Tablet :size="22" stroke-width="2.5" />
-              </div>
+          <div class="p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-subtle)]">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[0.7rem] font-semibold text-[var(--text-muted)] uppercase tracking-[0.09em]">{{ localeStore.t('digitalBooks') || 'Digital Books' }}</span>
+              <Tablet :size="16" class="text-[var(--accent-gold)]" />
             </div>
-            <span class="text-[2.5rem] font-black text-[var(--text-primary)] tracking-tight leading-none relative z-10">{{ stats.total_digital_books }}</span>
+            <span class="font-serif-classic text-[2rem] font-bold text-[var(--text-primary)] tracking-tight leading-none tabular-nums">{{ stats.total_digital_books }}</span>
           </div>
 
           <!-- Registered Members -->
-          <div class="p-6 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_15px_40px_rgba(0,0,0,0.4)] transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute -right-10 -top-10 w-32 h-32 bg-blue-500/10 dark:bg-blue-500/20 rounded-full blur-3xl group-hover:bg-blue-500/20 transition-colors duration-500"></div>
-            <div class="flex items-start justify-between mb-4 relative z-10">
-              <span class="text-[0.75rem] font-extrabold text-[var(--text-secondary)] uppercase tracking-[0.08em] mt-2">{{ localeStore.t('registeredMembers') }}</span>
-              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-500/20 dark:to-blue-500/5 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 border border-blue-200/50 dark:border-blue-500/30 shadow-inner group-hover:scale-105 transition-transform duration-300">
-                <Users :size="22" stroke-width="2.5" />
-              </div>
+          <div class="p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-subtle)]">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[0.7rem] font-semibold text-[var(--text-muted)] uppercase tracking-[0.09em]">{{ localeStore.t('registeredMembers') }}</span>
+              <Users :size="16" class="text-[var(--info)]" />
             </div>
-            <span class="text-[2.5rem] font-black text-[var(--text-primary)] tracking-tight leading-none relative z-10">{{ stats.total_users }}</span>
+            <span class="font-serif-classic text-[2rem] font-bold text-[var(--text-primary)] tracking-tight leading-none tabular-nums">{{ stats.total_users }}</span>
           </div>
 
           <!-- Currently Borrowed -->
-          <div class="p-6 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_15px_40px_rgba(0,0,0,0.4)] transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute -right-10 -top-10 w-32 h-32 bg-emerald-500/10 dark:bg-emerald-500/20 rounded-full blur-3xl group-hover:bg-emerald-500/20 transition-colors duration-500"></div>
-            <div class="flex items-start justify-between mb-4 relative z-10">
-              <span class="text-[0.75rem] font-extrabold text-[var(--text-secondary)] uppercase tracking-[0.08em] mt-2">{{ localeStore.t('currentlyBorrowed') }}</span>
-              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-500/20 dark:to-emerald-500/5 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-200/50 dark:border-emerald-500/30 shadow-inner group-hover:scale-105 transition-transform duration-300">
-                <BookmarkCheck :size="22" stroke-width="2.5" />
-              </div>
+          <div class="p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-subtle)]">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[0.7rem] font-semibold text-[var(--text-muted)] uppercase tracking-[0.09em]">{{ localeStore.t('currentlyBorrowed') }}</span>
+              <BookmarkCheck :size="16" class="text-[var(--success)]" />
             </div>
-            <span class="text-[2.5rem] font-black text-[var(--text-primary)] tracking-tight leading-none relative z-10">{{ stats.active_borrowings }}</span>
+            <span class="font-serif-classic text-[2rem] font-bold text-[var(--text-primary)] tracking-tight leading-none tabular-nums">{{ stats.active_borrowings }}</span>
           </div>
 
           <!-- Pending Requests -->
-          <div class="p-6 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_15px_40px_rgba(0,0,0,0.4)] transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute -right-10 -top-10 w-32 h-32 bg-amber-500/10 dark:bg-amber-500/20 rounded-full blur-3xl group-hover:bg-amber-500/20 transition-colors duration-500"></div>
-            <div class="flex items-start justify-between mb-4 relative z-10">
-              <span class="text-[0.75rem] font-extrabold text-[var(--text-secondary)] uppercase tracking-[0.08em] mt-2">{{ localeStore.t('pendingRequests') }}</span>
-              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-500/20 dark:to-amber-500/5 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-200/50 dark:border-amber-500/30 shadow-inner group-hover:scale-105 transition-transform duration-300">
-                <Clock :size="22" stroke-width="2.5" />
-              </div>
+          <div class="p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-subtle)]">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[0.7rem] font-semibold text-[var(--text-muted)] uppercase tracking-[0.09em]">{{ localeStore.t('pendingRequests') }}</span>
+              <Clock :size="16" class="text-[var(--warning)]" />
             </div>
-            <span class="text-[2.5rem] font-black text-[var(--text-primary)] tracking-tight leading-none relative z-10">{{ stats.pending_requests }}</span>
+            <span class="font-serif-classic text-[2rem] font-bold text-[var(--text-primary)] tracking-tight leading-none tabular-nums">{{ stats.pending_requests }}</span>
           </div>
 
           <!-- Overdue Books -->
-          <div class="p-6 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_15px_40px_rgba(0,0,0,0.4)] transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute -right-10 -top-10 w-32 h-32 bg-rose-500/10 dark:bg-rose-500/20 rounded-full blur-3xl group-hover:bg-rose-500/20 transition-colors duration-500"></div>
-            <div class="flex items-start justify-between mb-4 relative z-10">
-              <span class="text-[0.75rem] font-extrabold text-[var(--text-secondary)] uppercase tracking-[0.08em] mt-2">{{ localeStore.t('overdueBooks') }}</span>
-              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-50 to-rose-100/50 dark:from-rose-500/20 dark:to-rose-500/5 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-200/50 dark:border-rose-500/30 shadow-inner group-hover:scale-105 transition-transform duration-300">
-                <AlertTriangle :size="22" stroke-width="2.5" />
-              </div>
+          <div class="p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-subtle)]">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[0.7rem] font-semibold text-[var(--text-muted)] uppercase tracking-[0.09em]">{{ localeStore.t('overdueBooks') }}</span>
+              <AlertTriangle :size="16" class="text-[var(--danger)]" />
             </div>
-            <span class="text-[2.5rem] font-black text-rose-500 dark:text-rose-400 tracking-tight leading-none relative z-10">{{ stats.overdue_count }}</span>
+            <span class="font-serif-classic text-[2rem] font-bold text-[var(--danger)] tracking-tight leading-none tabular-nums">{{ stats.overdue_count }}</span>
           </div>
 
           <!-- Active Readers Online -->
-          <div class="p-6 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_15px_40px_rgba(0,0,0,0.4)] transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute -right-10 -top-10 w-32 h-32 bg-teal-500/10 dark:bg-teal-500/20 rounded-full blur-3xl group-hover:bg-teal-500/20 transition-colors duration-500"></div>
-            <div class="flex items-start justify-between mb-4 relative z-10">
-              <span class="text-[0.75rem] font-extrabold text-[var(--text-secondary)] uppercase tracking-[0.08em] mt-2">{{ localeStore.t('activeReaders') }}</span>
-              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-50 to-teal-100/50 dark:from-teal-500/20 dark:to-teal-500/5 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 border border-teal-200/50 dark:border-teal-500/30 shadow-inner group-hover:scale-105 transition-transform duration-300">
-                <Eye :size="22" stroke-width="2.5" />
-              </div>
+          <div class="p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-subtle)]">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[0.7rem] font-semibold text-[var(--text-muted)] uppercase tracking-[0.09em]">{{ localeStore.t('activeReaders') }}</span>
+              <Eye :size="16" class="text-[var(--success)]" />
             </div>
-            <div class="flex items-center gap-3 relative z-10">
-              <span class="text-[2.5rem] font-black text-[var(--text-primary)] tracking-tight leading-none">{{ liveReadersCount }}</span>
-              <span class="flex h-3 w-3 relative">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-3 w-3 bg-teal-500"></span>
-              </span>
+            <div class="flex items-center gap-2.5">
+              <span class="font-serif-classic text-[2rem] font-bold text-[var(--text-primary)] tracking-tight leading-none tabular-nums">{{ liveReadersCount }}</span>
+              <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
             </div>
           </div>
         </section>
@@ -142,39 +104,39 @@
         <AdminCharts :stats="stats" />
 
         <!-- Recent Activity Feed -->
-        <section class="p-8 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] mt-10">
-          <div class="flex justify-between items-center mb-6 border-b border-[var(--border-color)] pb-4">
-            <h3 class="text-[1.3rem] font-extrabold text-[var(--text-primary)] tracking-tight">
+        <section class="p-6 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-subtle)] mt-7">
+          <div class="flex justify-between items-center mb-5 pb-3.5 border-b border-[var(--border-color)] flex-wrap gap-3">
+            <h3 class="font-serif-classic text-[1.2rem] font-bold text-[var(--text-primary)] tracking-tight">
               {{ localeStore.t('recentRequests') || 'Recent Activity Feed' }}
             </h3>
-            <router-link to="/admin/borrowings" class="text-[0.85rem] text-indigo-600 hover:text-indigo-700 font-bold flex items-center gap-1.5 transition-all group bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:hover:bg-indigo-500/20 px-4 py-2 rounded-lg">
-              {{ localeStore.t('viewAllRequests') }} <ArrowRight :size="16" class="group-hover:translate-x-1 transition-transform" />
+            <router-link to="/admin/borrowings" class="text-[0.82rem] text-[var(--accent-primary)] hover:underline font-semibold flex items-center gap-1 no-underline">
+              {{ localeStore.t('viewAllRequests') }} <ArrowRight :size="14" />
             </router-link>
           </div>
 
-          <div class="overflow-x-auto rounded-xl border border-[var(--border-color)]">
+          <div class="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--border-color)]">
             <table class="w-full border-collapse text-left">
               <thead>
-                <tr>
-                  <th class="px-5 py-4 bg-gray-500/5 text-[var(--text-muted)] font-extrabold uppercase text-[0.72rem] tracking-wider border-b border-[var(--border-color)]">{{ localeStore.t('member') }}</th>
-                  <th class="px-5 py-4 bg-gray-500/5 text-[var(--text-muted)] font-extrabold uppercase text-[0.72rem] tracking-wider border-b border-[var(--border-color)]">{{ localeStore.t('bookTitle') }}</th>
-                  <th class="px-5 py-4 bg-gray-500/5 text-[var(--text-muted)] font-extrabold uppercase text-[0.72rem] tracking-wider border-b border-[var(--border-color)]">{{ localeStore.t('requestedDate') }}</th>
-                  <th class="px-5 py-4 bg-gray-500/5 text-[var(--text-muted)] font-extrabold uppercase text-[0.72rem] tracking-wider border-b border-[var(--border-color)]">{{ localeStore.t('dueDate') }}</th>
-                  <th class="px-5 py-4 bg-gray-500/5 text-[var(--text-muted)] font-extrabold uppercase text-[0.72rem] tracking-wider border-b border-[var(--border-color)]">{{ localeStore.t('status') }}</th>
-                  <th class="px-5 py-4 bg-gray-500/5 text-[var(--text-muted)] font-extrabold uppercase text-[0.72rem] tracking-wider border-b border-[var(--border-color)] text-right">{{ localeStore.t('action') }}</th>
+                <tr class="bg-[var(--bg-secondary)]">
+                  <th class="px-4 py-3 text-[var(--text-muted)] font-semibold uppercase text-[0.68rem] tracking-[0.09em] border-b border-[var(--border-color)]">{{ localeStore.t('member') }}</th>
+                  <th class="px-4 py-3 text-[var(--text-muted)] font-semibold uppercase text-[0.68rem] tracking-[0.09em] border-b border-[var(--border-color)]">{{ localeStore.t('bookTitle') }}</th>
+                  <th class="px-4 py-3 text-[var(--text-muted)] font-semibold uppercase text-[0.68rem] tracking-[0.09em] border-b border-[var(--border-color)]">{{ localeStore.t('requestedDate') }}</th>
+                  <th class="px-4 py-3 text-[var(--text-muted)] font-semibold uppercase text-[0.68rem] tracking-[0.09em] border-b border-[var(--border-color)]">{{ localeStore.t('dueDate') }}</th>
+                  <th class="px-4 py-3 text-[var(--text-muted)] font-semibold uppercase text-[0.68rem] tracking-[0.09em] border-b border-[var(--border-color)]">{{ localeStore.t('status') }}</th>
+                  <th class="px-4 py-3 text-[var(--text-muted)] font-semibold uppercase text-[0.68rem] tracking-[0.09em] border-b border-[var(--border-color)] text-right">{{ localeStore.t('action') }}</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-[var(--border-color)]">
-                <tr v-for="item in stats.recent_activity" :key="item.id" class="hover:bg-indigo-50/40 dark:hover:bg-indigo-500/5 transition-all duration-200 group border-b border-[var(--border-color)] last:border-0">
-                  <td class="px-5 py-4">
-                    <div class="flex items-center gap-4">
-                      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-100 to-indigo-200 dark:from-indigo-500/20 dark:to-indigo-500/10 text-indigo-700 dark:text-indigo-400 flex items-center justify-center font-black text-[1rem] shrink-0 border border-indigo-200/50 dark:border-indigo-500/20 shadow-inner group-hover:scale-105 transition-transform overflow-hidden relative">
+                <tr v-for="item in stats.recent_activity" :key="item.id" class="hover:bg-[var(--bg-card-hover)] transition-colors">
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-[var(--radius-sm)] bg-[var(--bg-secondary)] text-[var(--accent-primary)] flex items-center justify-center font-semibold text-[0.82rem] shrink-0 border border-[var(--border-color)] overflow-hidden">
                         <img v-if="item.profile_photo" :src="item.profile_photo" class="w-full h-full object-cover" />
                         <template v-else>{{ (item.user_name || 'G').charAt(0).toUpperCase() }}</template>
                       </div>
                       <div class="flex flex-col">
-                        <span class="font-extrabold text-[var(--text-primary)] text-[0.95rem] tracking-tight">{{ item.user_name }}</span>
-                        <span class="text-[0.75rem] text-[var(--text-muted)] font-medium">{{ item.user_email }}</span>
+                        <span class="font-medium text-[var(--text-primary)] text-[0.88rem]">{{ item.user_name }}</span>
+                        <span class="text-[0.74rem] text-[var(--text-muted)]">{{ item.user_email }}</span>
                       </div>
                     </div>
                   </td>
@@ -191,7 +153,7 @@
                     </span>
                   </td>
                   <td class="px-5 py-4 text-right">
-                    <router-link to="/admin/borrowings" class="inline-flex items-center justify-center font-bold rounded-lg transition-all duration-200 ease-out active:scale-95 px-4 py-2 text-[0.8rem] bg-white dark:bg-[var(--bg-card)] text-indigo-600 dark:text-indigo-400 border border-[var(--border-color)] hover:bg-indigo-50 dark:hover:bg-indigo-500/10 hover:border-indigo-200 dark:hover:border-indigo-500/30 hover:-translate-y-px shadow-sm">
+                    <router-link to="/admin/borrowings" class="inline-flex items-center justify-center font-bold rounded-lg transition-all duration-200 ease-out active:scale-95 px-4 py-2 text-[0.8rem] bg-white dark:bg-[var(--bg-card)] text-[var(--accent-primary)] dark:text-[var(--accent-primary)] border border-[var(--border-color)] hover:bg-[var(--bg-secondary)] dark:hover:bg-[var(--accent-primary)]/10 hover:border-[var(--border-color)] dark:hover:border-[var(--border-color)] hover:-translate-y-px shadow-sm">
                       {{ localeStore.t('manage') }}
                     </router-link>
                   </td>

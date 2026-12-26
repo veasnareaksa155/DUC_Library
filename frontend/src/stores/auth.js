@@ -13,6 +13,13 @@ export const useAuthStore = defineStore('auth', () => {
   const loading = ref(false);
   const error = ref('');
   const sessions = ref([]);
+  const googleLink = ref({
+    connected: false,
+    google_email: '',
+    google_name: '',
+    google_picture: '',
+    connected_at: ''
+  });
 
   // --- DYNAMIC CONTEXT GETTERS ---
   // The 'token' and 'user' getters automatically switch based on the current context route
@@ -69,6 +76,13 @@ export const useAuthStore = defineStore('auth', () => {
       localStorage.removeItem('duc_user_token');
       localStorage.removeItem('duc_user');
     }
+    googleLink.value = {
+      connected: false,
+      google_email: '',
+      google_name: '',
+      google_picture: '',
+      connected_at: ''
+    };
   }
 
   async function login(email, password, roleContext = context.value) {
@@ -362,6 +376,96 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function checkGoogleLinkStatus() {
+    if (!token.value) return;
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/auth/google/status`, {
+        headers: { Authorization: `Bearer ${token.value}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        googleLink.value = data;
+      }
+    } catch (err) {
+      console.error('Failed to check Google link status', err);
+    }
+  }
+
+  async function connectGoogleAccount(accessToken) {
+    const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/auth/google/connect`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token.value}`
+      },
+      body: JSON.stringify({ accessToken })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Failed to connect Google account');
+    googleLink.value = {
+      connected: true,
+      google_email: data.google_email,
+      google_name: data.google_name,
+      google_picture: data.google_picture,
+      connected_at: data.connected_at
+    };
+    return data;
+  }
+
+  async function disconnectGoogleAccount() {
+    const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/auth/google/disconnect`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token.value}` }
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Failed to disconnect Google account');
+    googleLink.value = {
+      connected: false,
+      google_email: '',
+      google_name: '',
+      google_picture: '',
+      connected_at: ''
+    };
+    return data;
+  }
+
+  async function loginWithGoogle(accessToken, roleContext = 'user') {
+    loading.value = true;
+    error.value = '';
+    try {
+      let deviceModel = '';
+      if (navigator.userAgentData) {
+        try {
+          const hints = await navigator.userAgentData.getHighEntropyValues(['model']);
+          if (hints && hints.model) deviceModel = hints.model;
+        } catch (e) {}
+      }
+
+      const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/auth/google/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accessToken, deviceModel })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Google login failed');
+      }
+
+      if (data.require2FA) {
+        return data;
+      }
+
+      setAuthData(data.token, data.user, roleContext);
+      return data;
+    } catch (err) {
+      error.value = err.message;
+      throw err;
+    } finally {
+      loading.value = false;
+    }
+  }
+
   return {
     userToken,
     userData,
@@ -373,6 +477,7 @@ export const useAuthStore = defineStore('auth', () => {
     loading,
     error,
     is2FAEnabled,
+    googleLink,
     isUserAuthenticated,
     isAdminAuthenticated,
     isAuthenticated,
@@ -387,6 +492,10 @@ export const useAuthStore = defineStore('auth', () => {
     generate2FA,
     verify2FASetup,
     disable2FA,
+    checkGoogleLinkStatus,
+    connectGoogleAccount,
+    disconnectGoogleAccount,
+    loginWithGoogle,
     register,
     logout,
     checkAuth,

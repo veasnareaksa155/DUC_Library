@@ -1,81 +1,80 @@
 <template>
   <div class="min-h-screen w-full flex bg-[var(--bg-primary)] overflow-hidden">
     <!-- Left Side: Login Form -->
-    <div class="w-full lg:w-1/2 flex items-center justify-center p-8 relative z-10">
-      <div class="w-full max-w-[420px] animate-[fadeInUp_0.6s_cubic-bezier(0.16,1,0.3,1)_both]">
+    <div class="w-full lg:w-1/2 flex items-center justify-center p-8 max-sm:p-5 relative z-10">
+      <div class="w-full max-w-[390px] animate-fade-in">
         
-        <header class="mb-10 text-center lg:text-left">
-          <div class="w-14 h-14 rounded-[1rem] bg-[var(--bg-card)] border border-[var(--border-color)] shadow-sm flex items-center justify-center mb-6 transition-transform hover:scale-110 duration-300 mx-auto lg:mx-0">
-            <ShieldCheck :size="28" class="text-indigo-500" stroke-width="2.5" />
+        <header class="mb-8 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2.5 mb-5">
+            <img src="/duc-logo.png" alt="DUC Logo" class="h-9 w-auto object-contain" />
+            <span class="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold)]">Administration</span>
           </div>
-          <h2 class="text-[2.25rem] font-black text-[var(--text-primary)] tracking-tight mb-2">
-            {{ step === '2fa' ? 'Two-Factor Auth' : 'Admin Portal' }}
+          <h2 class="font-serif-classic text-[2rem] font-bold text-[var(--text-primary)] tracking-tight mb-1.5">
+            {{ step === '2fa' ? 'Two-Factor Verification' : 'Admin Portal' }}
           </h2>
-          <p class="text-[1.05rem] font-medium text-[var(--text-muted)]">
+          <p class="text-[0.92rem] text-[var(--text-secondary)]">
             {{ step === '2fa' ? 'Enter the 6-digit code from your authenticator app.' : 'Sign in to manage the library system' }}
           </p>
         </header>
 
-        <form v-if="step === 'login'" @submit.prevent="handleAdminLogin" class="flex flex-col gap-6 animate-in slide-in-from-right-4 duration-300">
-          <div class="group">
-            <label class="block text-[0.72rem] font-black uppercase tracking-widest mb-2.5 text-[var(--text-secondary)] ml-1">Admin Username</label>
+        <form v-if="step === 'login'" @submit.prevent="handleAdminLogin" class="flex flex-col gap-5">
+          <div>
+            <label class="block text-[0.72rem] font-semibold uppercase tracking-[0.09em] mb-1.5 text-[var(--text-secondary)]">Admin Username</label>
             <div class="relative">
-              <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[var(--text-muted)] group-focus-within:text-indigo-500 transition-colors duration-300">
-                <User :size="20" stroke-width="2.5" />
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--text-muted)]">
+                <User :size="16" />
               </div>
-              <input v-model="email" type="text" placeholder="admin" required class="w-full bg-[var(--bg-card)] border-2 border-[var(--border-color)] text-[var(--text-primary)] text-[1.05rem] rounded-[16px] pl-12 pr-4 py-4 focus:outline-none focus:border-indigo-500 hover:border-indigo-500/50 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.02)] placeholder:text-[var(--text-muted)]/50 font-bold" />
+              <input v-model="email" type="text" placeholder="admin" required class="w-full bg-[var(--bg-input)] border border-[var(--border-strong)] text-[var(--text-primary)] text-[0.92rem] rounded-[var(--radius-md)] pl-10 pr-4 py-2.5 focus:outline-none focus:border-[var(--accent-primary)] placeholder:text-[var(--text-muted)]/60" />
             </div>
           </div>
 
-          <div class="group">
-            <div class="flex justify-between items-center mb-2.5 ml-1">
-              <label class="block text-[0.72rem] font-black uppercase tracking-widest text-[var(--text-secondary)]">Password</label>
-            </div>
+          <div>
+            <label class="block text-[0.72rem] font-semibold uppercase tracking-[0.09em] mb-1.5 text-[var(--text-secondary)]">Password</label>
             <div class="relative">
-              <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[var(--text-muted)] group-focus-within:text-indigo-500 transition-colors duration-300">
-                <Lock :size="20" stroke-width="2.5" />
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--text-muted)]">
+                <Lock :size="16" />
               </div>
-              <input v-model="password" :type="showPassword ? 'text' : 'password'" placeholder="••••••••" required class="w-full bg-[var(--bg-card)] border-2 border-[var(--border-color)] text-[var(--text-primary)] text-[1.05rem] rounded-[16px] pl-12 pr-12 py-4 focus:outline-none focus:border-indigo-500 hover:border-indigo-500/50 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.02)] placeholder:text-[var(--text-muted)]/50 font-bold" />
-              <button type="button" @click="showPassword = !showPassword" class="absolute inset-y-0 right-0 pr-4 flex items-center text-[var(--text-muted)] hover:text-indigo-500 transition-colors duration-300">
-                <Eye v-if="!showPassword" :size="20" stroke-width="2.5" />
-                <EyeOff v-else :size="20" stroke-width="2.5" />
+              <input v-model="password" :type="showPassword ? 'text' : 'password'" placeholder="••••••••" required class="w-full bg-[var(--bg-input)] border border-[var(--border-strong)] text-[var(--text-primary)] text-[0.92rem] rounded-[var(--radius-md)] pl-10 pr-11 py-2.5 focus:outline-none focus:border-[var(--accent-primary)] placeholder:text-[var(--text-muted)]/60" />
+              <button type="button" @click="showPassword = !showPassword" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors bg-transparent border-none">
+                <Eye v-if="!showPassword" :size="16" />
+                <EyeOff v-else :size="16" />
               </button>
             </div>
           </div>
 
-          <div v-if="localError || authStore.error" class="flex items-center gap-3 bg-red-500/10 border border-red-500/20 text-red-500 font-bold p-4 rounded-[14px] text-[0.9rem] animate-in slide-in-from-top-2">
-            <AlertCircle :size="20" stroke-width="2.5" class="shrink-0" /> {{ localError || authStore.error }}
+          <div v-if="localError || authStore.error" class="flex items-center gap-2.5 bg-[var(--danger-bg)] border border-[var(--danger)]/25 text-[var(--danger)] font-medium p-3 rounded-[var(--radius-md)] text-[0.84rem]">
+            <AlertCircle :size="16" class="shrink-0" /> {{ localError || authStore.error }}
           </div>
 
-          <button type="submit" class="w-full mt-4 bg-[var(--text-primary)] hover:bg-indigo-600 hover:scale-[1.01] active:scale-[0.98] text-[var(--bg-primary)] hover:text-white font-black text-[1.05rem] py-4.5 rounded-[16px] shadow-[0_4px_14px_rgba(0,0,0,0.1)] hover:shadow-[0_8px_25px_rgba(99,102,241,0.4)] transition-all duration-300 flex items-center justify-center gap-2.5 group" :disabled="authStore.loading">
-            <LogIn v-if="!authStore.loading" :size="22" stroke-width="2.5" class="transition-transform duration-300 group-hover:translate-x-1" />
-            <div v-else class="w-5 h-5 border-2 border-[var(--bg-primary)] border-t-transparent rounded-full animate-spin"></div>
+          <button type="submit" class="classic-btn-primary w-full mt-2 py-2.5 text-[0.92rem] flex items-center justify-center gap-2 cursor-pointer" :disabled="authStore.loading">
+            <LogIn v-if="!authStore.loading" :size="17" />
+            <div v-else class="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
             {{ authStore.loading ? 'Authenticating...' : 'Sign In as Admin' }}
           </button>
           
           <div class="text-center mt-2">
-            <router-link to="/" class="text-[0.85rem] font-bold text-[var(--text-secondary)] hover:text-indigo-500 transition-colors inline-flex items-center gap-1.5">
-              <ArrowLeft :size="16" stroke-width="2.5" /> Return to Library
+            <router-link to="/" class="text-[0.84rem] font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors inline-flex items-center gap-1.5">
+              <ArrowLeft :size="15" /> Return to Library
             </router-link>
           </div>
         </form>
 
-        <form v-else-if="step === '2fa'" @submit.prevent="handleVerify2FA" class="flex flex-col gap-6 animate-in slide-in-from-right-4 duration-300">
-          <div class="group">
-            <label class="block text-[0.72rem] font-black uppercase tracking-widest mb-2.5 text-[var(--text-secondary)] ml-1">Authentication Code</label>
+        <form v-else-if="step === '2fa'" @submit.prevent="handleVerify2FA" class="flex flex-col gap-5">
+          <div>
+            <label class="block text-[0.72rem] font-semibold uppercase tracking-[0.09em] mb-2 text-[var(--text-secondary)]">Authentication Code</label>
             <OTPInput v-model="otpCode" />
           </div>
 
-          <div v-if="localError || authStore.error" class="flex items-center gap-3 bg-red-500/10 border border-red-500/20 text-red-500 font-bold p-4 rounded-[14px] text-[0.9rem] animate-in slide-in-from-top-2">
-            <AlertCircle :size="20" stroke-width="2.5" class="shrink-0" /> {{ localError || authStore.error }}
+          <div v-if="localError || authStore.error" class="flex items-center gap-2.5 bg-[var(--danger-bg)] border border-[var(--danger)]/25 text-[var(--danger)] font-medium p-3 rounded-[var(--radius-md)] text-[0.84rem]">
+            <AlertCircle :size="16" class="shrink-0" /> {{ localError || authStore.error }}
           </div>
 
-          <div class="flex gap-3 mt-4">
-            <button type="button" @click="step = 'login'; authStore.error = ''; localError = ''" class="w-1/3 bg-[var(--bg-card)] border-2 border-[var(--border-color)] hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] font-black text-[1.05rem] py-4.5 rounded-[16px] transition-all duration-300 flex items-center justify-center disabled:opacity-50" :disabled="authStore.loading">
+          <div class="flex gap-3 mt-2">
+            <button type="button" @click="step = 'login'; authStore.error = ''; localError = ''" class="classic-btn-secondary w-1/3 py-2.5 text-[0.9rem] flex items-center justify-center disabled:opacity-50 cursor-pointer" :disabled="authStore.loading">
               Back
             </button>
-            <button type="submit" class="flex-1 bg-[var(--text-primary)] hover:bg-indigo-600 hover:scale-[1.01] active:scale-[0.98] text-[var(--bg-primary)] hover:text-white font-black text-[1.05rem] py-4.5 rounded-[16px] shadow-[0_4px_14px_rgba(0,0,0,0.1)] hover:shadow-[0_8px_25px_rgba(99,102,241,0.4)] transition-all duration-300 flex items-center justify-center gap-2.5 group" :disabled="authStore.loading">
-              <div v-if="authStore.loading" class="w-5 h-5 border-2 border-[var(--bg-primary)] border-t-transparent rounded-full animate-spin"></div>
+            <button type="submit" class="classic-btn-primary flex-1 py-2.5 text-[0.9rem] flex items-center justify-center gap-2 cursor-pointer" :disabled="authStore.loading">
+              <div v-if="authStore.loading" class="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
               <span v-else>Verify</span>
             </button>
           </div>
@@ -83,27 +82,24 @@
       </div>
     </div>
 
-    <!-- Right Side: Graphic/Branding Banner -->
-    <div class="hidden lg:flex lg:w-1/2 relative bg-[var(--bg-card)] border-l border-[var(--border-color)] overflow-hidden items-center justify-center p-8">
-      <!-- Mesh Gradient Background -->
-      <div class="absolute inset-0 w-full h-full bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-indigo-500/10 via-purple-500/5 to-transparent"></div>
-      <div class="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-[var(--bg-card)] to-transparent z-10 pointer-events-none"></div>
-      
-      <!-- Abstract floating shapes -->
-      <div class="absolute top-[15%] left-[25%] w-[400px] h-[400px] bg-indigo-500/20 rounded-full blur-[100px] animate-pulse"></div>
-      <div class="absolute bottom-[20%] right-[15%] w-[350px] h-[350px] bg-purple-500/20 rounded-full blur-[120px] animate-pulse" style="animation-delay: 2s"></div>
+    <!-- Right Side: Classic Academic Admin Panel -->
+    <div class="hidden lg:flex lg:w-1/2 relative bg-[#15243A] border-l border-[var(--border-color)] overflow-hidden items-center justify-center p-12">
+      <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1200&q=80" alt="Library Archives" class="absolute inset-0 w-full h-full object-cover opacity-20" />
+      <div class="absolute inset-0 bg-gradient-to-b from-[#15243A]/75 via-[#15243A]/85 to-[#0F1B2C]/95"></div>
 
-      <!-- Glassmorphic Hero Card -->
-      <div class="relative z-20 w-full max-w-[480px] p-12 rounded-[2.5rem] bg-white/5 dark:bg-[#1e1e2d]/40 backdrop-blur-2xl border border-white/20 dark:border-white/5 shadow-[0_8px_40px_rgba(0,0,0,0.08)] flex flex-col items-center text-center transform hover:scale-[1.02] transition-transform duration-700 ease-out">
-        <div class="w-28 h-28 rounded-3xl bg-white p-4 shadow-2xl mb-8 transform -rotate-3 hover:rotate-0 transition-transform duration-500">
+      <div class="relative z-20 w-full max-w-[420px] p-10 border border-[#C6A15B]/35 bg-[#121E30]/75 text-center">
+        <div class="w-20 h-20 rounded-full bg-white p-3 mx-auto mb-6 shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
           <img src="/duc-logo.png" alt="DUC Logo" class="w-full h-full object-contain" />
         </div>
-        <h3 class="text-[2.5rem] font-black text-[var(--text-primary)] tracking-tight leading-tight mb-4">
-          DUC<span class="text-transparent bg-clip-text [background-image:var(--accent-gradient)]">Admin</span>
+        <div class="w-12 h-px bg-[#C6A15B]/60 mx-auto mb-5"></div>
+        <h3 class="font-serif-classic text-[2rem] font-bold text-[#F5F2EB] tracking-tight leading-tight mb-3">
+          DUC Admin Console
         </h3>
-        <p class="text-[1.1rem] font-bold text-[var(--text-secondary)] max-w-sm mx-auto leading-relaxed">
-          Secure portal to manage library resources, approve borrowings, and oversee the catalog.
+        <p class="text-[0.94rem] text-[#C8CDD5] leading-relaxed">
+          Secure portal to manage library resources, review borrowing requests, and oversee the academic catalog.
         </p>
+        <div class="w-12 h-px bg-[#C6A15B]/60 mx-auto mt-6 mb-4"></div>
+        <span class="text-[0.66rem] uppercase tracking-[0.18em] text-[#DEC286] font-semibold">Restricted Access</span>
       </div>
     </div>
   </div>

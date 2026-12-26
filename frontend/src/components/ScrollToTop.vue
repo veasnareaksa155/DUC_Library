@@ -4,15 +4,15 @@
       v-if="isVisible" 
       @click="scrollToTop" 
       :class="[
-        'fixed w-[50px] h-[50px] md:w-[60px] md:h-[60px] rounded-full bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] flex items-center justify-center cursor-pointer z-[999] shadow-md transition-all duration-300 hover:-translate-y-1 hover:text-[var(--text-primary)] hover:border-[var(--border-highlight)] hover:shadow-lg active:scale-95 print:hidden',
+        'fixed w-12 h-12 rounded-full bg-[var(--bg-card)] border border-[var(--border-strong)] text-[var(--text-secondary)] flex items-center justify-center cursor-pointer z-[999] shadow-[var(--shadow-subtle)] transition-colors hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] print:hidden',
         hasCheckinBtn 
-          ? 'bottom-[108px] right-8 max-md:bottom-[150px] max-md:right-4' 
-          : 'bottom-8 right-8 max-md:bottom-[85px] max-md:right-4'
+          ? 'bottom-[142px] right-4 md:bottom-[88px] md:right-7' 
+          : 'bottom-[82px] right-4 md:bottom-7 md:right-7'
       ]"
       title="Back to Top"
       aria-label="Back to Top"
     >
-      <ChevronUp class="w-[20px] h-[20px] md:w-[24px] md:h-[24px]" />
+      <ChevronUp :size="20" :stroke-width="2" />
     </button>
   </Transition>
 </template>

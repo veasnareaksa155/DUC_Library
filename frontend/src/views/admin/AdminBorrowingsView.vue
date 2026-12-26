@@ -1,16 +1,16 @@
 <template>
-<main class="flex-1 py-8 px-10 pb-20 w-[calc(100%-280px)] max-w-none relative print:w-full print:px-0 print:py-0 print:pb-0">
-      <!-- Decorative Background Glow -->
-      <div class="absolute top-0 left-0 w-full h-[300px] bg-gradient-to-b from-indigo-500/10 to-transparent pointer-events-none -z-10 print:hidden"></div>
-      
-      <header class="mb-10 flex flex-col gap-3 relative z-10 print:hidden">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
-            <ClipboardList :size="20" />
-          </div>
-          <h1 class="text-[2.2rem] font-extrabold tracking-tight text-[var(--text-primary)]">Requests Management</h1>
+<main class="flex-1 min-w-0 py-7 px-8 pb-16 max-[900px]:px-4 max-w-none relative print:w-full print:px-0 print:py-0 print:pb-0">
+      <!-- Clean Classic Header -->
+      <header class="mb-7 pb-5 border-b border-[var(--border-color)] flex items-end justify-between gap-4 flex-wrap print:hidden">
+        <div>
+          <span class="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold)] block mb-1">Circulation Desk</span>
+          <h1 class="font-serif-classic text-[1.9rem] font-bold tracking-tight text-[var(--text-primary)] leading-tight">Requests Management</h1>
+          <p class="text-[0.9rem] text-[var(--text-secondary)] mt-1">Approve student book requests, record returns, or review pending applications.</p>
         </div>
-        <p class="text-[1rem] text-[var(--text-secondary)] font-medium max-w-2xl leading-relaxed">Approve student book requests, record returns, or reject pending applications with a streamlined process.</p>
+        <button @click="printTable" class="classic-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-[0.83rem] whitespace-nowrap cursor-pointer">
+          <Printer :size="15" />
+          <span>Export PDF</span>
+        </button>
       </header>
 
       <!-- Print Header (Hidden on screen, visible on print) -->
@@ -40,251 +40,245 @@
         </div>
       </div>
 
-      <div class="bg-white/80 dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200/60 dark:border-slate-700/50 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden flex flex-col transition-all duration-300 relative z-10 print:shadow-none print:border-none print:bg-transparent">
+      <!-- Main Table Card -->
+      <div class="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-subtle)] overflow-hidden flex flex-col print:shadow-none print:border-none print:bg-transparent">
         
-        <!-- Header & Filters -->
-        <div class="p-5 sm:px-8 sm:py-6 border-b border-[var(--border-color)]/50 flex items-center justify-between gap-6 flex-wrap relative print:hidden">
-          <!-- Segmented Control for Tabs -->
-          <div class="flex p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl overflow-x-auto max-w-full shadow-inner border border-slate-200/50 dark:border-slate-700/50">
-            <button 
-              v-for="tab in ['all', 'pending', 'approved', 'returned', 'rejected']" 
-              :key="tab"
-              @click="activeFilter = tab"
-              class="relative px-6 py-2.5 rounded-lg text-[0.85rem] font-bold tracking-wide transition-all duration-300 capitalize overflow-hidden group whitespace-nowrap shrink-0 flex items-center gap-2"
-              :class="activeFilter === tab ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-[0_2px_10px_rgba(0,0,0,0.05)]' : 'text-slate-500 dark:text-slate-400 hover:text-[var(--text-primary)] hover:bg-slate-200/50 dark:hover:bg-slate-700/50'"
-            >
-              {{ tab }}
-              <!-- Notification Badge for Pending -->
-              <span v-if="tab === 'pending' && pendingCount > 0" class="flex items-center justify-center min-w-[20px] h-[20px] px-1.5 rounded-full text-[0.65rem] font-bold shadow-sm transition-all duration-300" :class="activeFilter === 'pending' ? 'bg-indigo-500 text-white shadow-indigo-500/30' : 'bg-red-500 text-white shadow-red-500/30'">
-                {{ pendingCount }}
-              </span>
+        <!-- Row 1: Underline Status Tabs -->
+        <div class="px-5 border-b border-[var(--border-color)] flex items-center gap-1 overflow-x-auto scrollbar-none print:hidden">
+          <button 
+            v-for="tab in ['all', 'pending', 'approved', 'returned', 'rejected']" 
+            :key="tab"
+            @click="activeFilter = tab"
+            class="relative px-3.5 py-3 text-[0.84rem] transition-colors capitalize whitespace-nowrap shrink-0 flex items-center gap-2 bg-transparent border-none cursor-pointer"
+            :class="activeFilter === tab ? 'text-[var(--accent-primary)] font-semibold after:content-[\'\'] after:absolute after:bottom-0 after:left-2 after:right-2 after:h-[2px] after:bg-[var(--accent-primary)]' : 'text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)]'"
+          >
+            {{ tab }}
+            <span v-if="tab === 'pending' && pendingCount > 0" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-[var(--radius-sm)] text-[0.66rem] font-semibold tabular-nums bg-[var(--danger-bg)] text-[var(--danger)] border border-[var(--danger)]/20">
+              {{ pendingCount }}
+            </span>
+          </button>
+        </div>
+
+        <!-- Row 2: Clean Filter & Search Toolbar -->
+        <div class="px-5 py-3.5 border-b border-[var(--border-color)] bg-[var(--bg-secondary)]/50 flex items-center justify-between gap-3 flex-wrap print:hidden">
+          <!-- Roomy Search Input -->
+          <div class="relative flex items-center flex-1 min-w-[240px] max-w-[380px] h-[36px] bg-[var(--bg-input)] border border-[var(--border-color)] rounded-[var(--radius-md)] focus-within:border-[var(--accent-primary)] transition-colors">
+            <Search :size="15" class="ml-3 text-[var(--text-muted)] shrink-0" />
+            <input 
+              v-model="searchQuery" 
+              type="text" 
+              placeholder="Search name, email, book..." 
+              class="bg-transparent border-none outline-none text-[0.84rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] w-full px-2.5 py-1 h-full focus:shadow-none"
+            />
+            <button v-if="searchQuery" @click="searchQuery = ''" class="pr-2.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center h-full bg-transparent border-none cursor-pointer">
+              <X :size="14" />
             </button>
           </div>
-          
-          <div class="flex items-center gap-4 flex-wrap">
-            <!-- Search Input -->
-            <div class="relative bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-[var(--border-color)]/50 shadow-sm transition-all duration-300 flex items-center h-[38px] hover:border-indigo-300 dark:hover:border-indigo-500/50 min-w-[220px]">
-              <div class="pl-3 pr-2 text-[var(--text-muted)] flex items-center justify-center">
-                <Search :size="16" />
-              </div>
-              <input 
-                v-model="searchQuery" 
-                type="text" 
-                placeholder="Search name, email, book..." 
-                class="bg-transparent border-none outline-none text-[0.85rem] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] w-full py-1.5 h-full"
-              />
-              <button v-if="searchQuery" @click="searchQuery = ''" class="pr-3 text-[var(--text-muted)] hover:text-rose-500 flex items-center justify-center h-full">
-                <X :size="14" />
-              </button>
-            </div>
 
+          <!-- Date Filters -->
+          <div class="flex items-center gap-2 flex-wrap">
             <!-- All / Today Toggle -->
-            <div class="flex items-center bg-slate-50 dark:bg-slate-800/50 rounded-xl p-1 border border-slate-200/50 dark:border-slate-700/50 shadow-sm">
-              <button @click="dateMode = 'all'" :class="dateMode === 'all' ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md shadow-indigo-500/20' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'" class="px-5 py-1.5 rounded-lg text-[0.85rem] font-bold transition-all duration-300 ease-out min-w-[70px]">All</button>
-              <button @click="dateMode = 'today'" :class="dateMode === 'today' ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md shadow-indigo-500/20' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'" class="px-5 py-1.5 rounded-lg text-[0.85rem] font-bold transition-all duration-300 ease-out min-w-[70px]">Today</button>
+            <div class="flex items-center bg-[var(--bg-input)] rounded-[var(--radius-md)] p-0.5 border border-[var(--border-color)] h-[36px]">
+              <button @click="dateMode = 'all'" :class="dateMode === 'all' ? 'classic-btn-primary' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-transparent'" class="px-3.5 h-full rounded-[var(--radius-sm)] text-[0.78rem] font-medium transition-colors cursor-pointer whitespace-nowrap">All</button>
+              <button @click="dateMode = 'today'" :class="dateMode === 'today' ? 'classic-btn-primary' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-transparent'" class="px-3.5 h-full rounded-[var(--radius-sm)] text-[0.78rem] font-medium transition-colors cursor-pointer whitespace-nowrap">Today</button>
             </div>
 
             <!-- Year Dropdown -->
-            <div class="relative bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-[var(--border-color)]/50 shadow-sm transition-all duration-300 flex items-center h-[38px]" :class="dateMode === 'today' ? 'opacity-40 pointer-events-none' : 'hover:border-indigo-300 dark:hover:border-indigo-500/50'">
-              <div class="pl-3 pr-1 text-indigo-500 flex items-center justify-center">
-                <Calendar :size="16" stroke-width="2.5" />
-              </div>
-              <select v-model="selectedYear" class="appearance-none bg-transparent py-1.5 pr-8 pl-1 text-[0.85rem] font-bold text-[var(--text-primary)] cursor-pointer outline-none h-full" :disabled="dateMode === 'today'">
-                <option value="all">Select Year</option>
+            <div class="relative bg-[var(--bg-input)] rounded-[var(--radius-md)] border border-[var(--border-color)] flex items-center h-[36px]" :class="dateMode === 'today' ? 'opacity-40 pointer-events-none' : ''">
+              <Calendar :size="13" class="ml-2.5 text-[var(--text-muted)] shrink-0" />
+              <select v-model="selectedYear" class="appearance-none bg-transparent py-1 pr-7 pl-2 text-[0.78rem] font-medium text-[var(--text-primary)] cursor-pointer outline-none border-none h-full focus:shadow-none" :disabled="dateMode === 'today'">
+                <option value="all">All Years</option>
                 <option v-for="year in availableYears" :key="year" :value="year">{{ year }}</option>
               </select>
-              <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--text-muted)]">
-                <ChevronDown :size="16" />
-              </div>
+              <ChevronDown :size="13" class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--text-muted)]" />
             </div>
 
             <!-- Month Dropdown -->
-            <div class="relative bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-[var(--border-color)]/50 shadow-sm transition-all duration-300 flex items-center h-[38px]" :class="(dateMode === 'today' || selectedYear === 'all') ? 'opacity-40 pointer-events-none' : 'hover:border-indigo-300 dark:hover:border-indigo-500/50'">
-              <select v-model="selectedMonth" class="appearance-none bg-transparent py-1.5 pl-4 pr-8 text-[0.85rem] font-bold text-[var(--text-primary)] cursor-pointer outline-none h-full min-w-[110px]" :disabled="dateMode === 'today' || selectedYear === 'all'">
+            <div class="relative bg-[var(--bg-input)] rounded-[var(--radius-md)] border border-[var(--border-color)] flex items-center h-[36px]" :class="(dateMode === 'today' || selectedYear === 'all') ? 'opacity-40 pointer-events-none' : ''">
+              <select v-model="selectedMonth" class="appearance-none bg-transparent py-1 pl-3 pr-7 text-[0.78rem] font-medium text-[var(--text-primary)] cursor-pointer outline-none border-none h-full min-w-[105px] focus:shadow-none" :disabled="dateMode === 'today' || selectedYear === 'all'">
                 <option value="all">All Months</option>
                 <option v-for="month in availableMonths" :key="month.value" :value="month.value">{{ month.label }}</option>
               </select>
-              <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--text-muted)]">
-                <ChevronDown :size="16" />
-              </div>
+              <ChevronDown :size="13" class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--text-muted)]" />
             </div>
-
-            <!-- Print / PDF Button -->
-            <button @click="printTable" class="inline-flex items-center gap-2 bg-slate-800 text-white dark:bg-slate-700 dark:text-slate-100 px-4 py-2 rounded-xl text-[0.85rem] font-bold shadow-sm hover:bg-slate-900 dark:hover:bg-slate-600 hover:shadow-md transition-all duration-300 hover:-translate-y-px h-[38px] print:hidden ml-2">
-              <Printer :size="15" />
-              <span>Export PDF</span>
-            </button>
           </div>
         </div>
 
-        <!-- Premium Glassmorphic Skeleton Loader -->
-        <div v-if="borrowingsStore.loading && filteredBorrowings.length === 0" class="animate-pulse w-full overflow-x-auto p-4">
-          <div class="flex flex-col gap-3">
-            <div v-for="i in 5" :key="'sk-'+i" class="h-24 w-full bg-slate-100 dark:bg-slate-800/40 rounded-xl"></div>
+        <!-- Clean Skeleton Loader -->
+        <div v-if="borrowingsStore.loading && filteredBorrowings.length === 0" class="animate-pulse divide-y divide-[var(--border-color)]">
+          <div v-for="i in 5" :key="'sk-'+i" class="px-5 py-4 flex items-center gap-4">
+            <div class="w-9 h-9 rounded-full bg-[var(--bg-secondary)] shrink-0"></div>
+            <div class="flex-1 space-y-2">
+              <div class="h-3.5 bg-[var(--bg-secondary)] rounded w-1/4"></div>
+              <div class="h-3 bg-[var(--bg-secondary)] rounded w-1/6"></div>
+            </div>
+            <div class="h-3.5 bg-[var(--bg-secondary)] rounded w-1/6"></div>
+            <div class="h-6 bg-[var(--bg-secondary)] rounded w-20"></div>
           </div>
         </div>
 
-        <div v-else class="overflow-x-auto p-4 print:p-0 print:overflow-visible">
-          <table class="w-full text-left min-w-[950px] print-clean-table" style="font-family: 'Siemreap', sans-serif;">
-            <thead class="bg-slate-50/80 dark:bg-slate-800/40 backdrop-blur-sm border-b border-slate-200 dark:border-slate-700 print:bg-slate-100">
-              <tr class="text-slate-600 dark:text-slate-300 text-[0.85rem] tracking-wider uppercase print:text-black print:font-bold">
-                <th class="px-6 py-4 whitespace-nowrap pl-8 rounded-l-xl font-normal print:rounded-none print:!text-[16px]">ឈ្មោះសិស្ស / និស្សិត</th>
-                <th class="px-6 py-4 whitespace-nowrap text-center font-normal print:!text-[16px]">ភេទ</th>
-                <th class="px-6 py-4 whitespace-nowrap font-normal print:!text-[16px]">ជំនាញ</th>
-                <th class="px-6 py-4 font-normal print:w-[35%] print:!text-[16px]">សៀវភៅដែលបានខ្ចី</th>
-                <th class="px-6 py-4 whitespace-nowrap font-normal print:!text-[16px]">កាលបរិច្ឆេទ</th>
-                <th class="px-6 py-4 text-center whitespace-nowrap font-normal print:!text-[16px]">ស្ថានភាព</th>
-                <th class="px-6 py-4 text-right whitespace-nowrap pr-8 rounded-r-xl font-normal print:hidden">សកម្មភាព</th>
+        <!-- Crisp Classic Data Table -->
+        <div v-else class="overflow-x-auto print:overflow-visible">
+          <table class="w-full text-left border-collapse min-w-[920px] print-clean-table" style="font-family: 'Siemreap', sans-serif;">
+            <thead>
+              <tr class="bg-[var(--bg-secondary)]/80 border-b border-[var(--border-color)] text-[var(--text-muted)] text-[0.72rem] font-semibold uppercase tracking-[0.06em] print:bg-slate-100 print:text-black">
+                <th class="px-5 py-3 whitespace-nowrap print:!text-[14px]">ឈ្មោះសិស្ស / និស្សិត</th>
+                <th class="px-3 py-3 text-center whitespace-nowrap print:!text-[14px]">ភេទ</th>
+                <th class="px-4 py-3 whitespace-nowrap print:!text-[14px]">ជំនាញ</th>
+                <th class="px-4 py-3 whitespace-nowrap print:w-[32%] print:!text-[14px]">សៀវភៅដែលបានខ្ចី</th>
+                <th class="px-4 py-3 whitespace-nowrap print:!text-[14px]">កាលបរិច្ឆេទ</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap print:!text-[14px]">ស្ថានភាព</th>
+                <th class="px-5 py-3 text-right whitespace-nowrap print:hidden">សកម្មភាព</th>
               </tr>
             </thead>
-            <tbody class="mt-2 text-[var(--text-primary)] print:mt-0">
-              <tr v-for="item in paginatedBorrowings" :key="item.id" class="group bg-white dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-indigo-300 dark:hover:border-indigo-500/50 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_24px_-6px_rgba(79,70,229,0.12)] hover:-translate-y-[2px] transition-all duration-300 rounded-2xl relative print:border-none print:shadow-none print:rounded-none print:bg-transparent print:break-inside-avoid print:even:bg-slate-50 print:-translate-y-0" :class="{'print:hidden': item.status === 'rejected'}">
-                <td class="px-6 py-5 rounded-l-xl print:rounded-none print:align-top">
-                  <div class="flex items-center gap-4">
-                    <div class="relative print:hidden print-hide-avatar">
-                      <div class="absolute -inset-0.5 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full opacity-0 group-hover:opacity-100 blur-[2px] transition-opacity duration-300"></div>
-                      <div class="relative w-11 h-11 rounded-full bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-slate-700 dark:to-slate-600 flex items-center justify-center font-bold text-[1rem] border-2 border-white dark:border-slate-800 shrink-0 overflow-hidden text-indigo-600 dark:text-indigo-300">
-                        <img v-if="item.profile_photo" :src="item.profile_photo" class="w-full h-full object-cover" />
-                        <span v-else>{{ (item.user_name_khmer || item.user_name)?.charAt(0).toUpperCase() }}</span>
-                      </div>
+            <tbody class="divide-y divide-[var(--border-color)] text-[var(--text-primary)]">
+              <tr v-for="item in paginatedBorrowings" :key="item.id" class="hover:bg-[var(--bg-card-hover)] transition-colors duration-150 print:bg-transparent print:break-inside-avoid print:even:bg-slate-50" :class="{'print:hidden': item.status === 'rejected'}">
+                <!-- Student -->
+                <td class="px-5 py-3.5 align-middle print:align-top">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center font-semibold text-[0.82rem] text-[var(--accent-primary)] shrink-0 overflow-hidden print:hidden print-hide-avatar">
+                      <img v-if="item.profile_photo" :src="item.profile_photo" class="w-full h-full object-cover" @error="$event.target.style.display='none'" />
+                      <span v-else>{{ (item.user_name_khmer || item.user_name)?.charAt(0).toUpperCase() }}</span>
                     </div>
-                    <div class="flex flex-col">
-                      <span class="font-extrabold text-[0.95rem] text-[var(--text-primary)] group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors print:text-black print:!text-[15px] print:font-bold">{{ item.user_name_khmer || item.user_name }}</span>
-                      <span class="text-[0.8rem] text-[var(--text-muted)] font-medium print:hidden">{{ item.user_email }}</span>
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-semibold text-[0.88rem] text-[var(--text-primary)] whitespace-nowrap print:text-black print:!text-[14px]">{{ item.user_name_khmer || item.user_name }}</span>
+                      <span class="text-[0.74rem] text-[var(--text-muted)] truncate max-w-[180px] print:hidden">{{ item.user_email }}</span>
                     </div>
                   </div>
                 </td>
-                <td class="px-6 py-5 text-center whitespace-nowrap" style="font-family: 'Khmer OS Battambang', sans-serif;">
-                  <span v-if="item.user_gender === 'M' || item.user_gender?.toUpperCase() === 'MALE' || item.user_gender === 'ប្រុស'" class="text-[0.8rem] font-bold text-blue-600 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400 px-2.5 py-1 rounded print:!text-[15px]">ប្រុស</span>
-                  <span v-else-if="item.user_gender === 'F' || item.user_gender?.toUpperCase() === 'FEMALE' || item.user_gender === 'ស្រី'" class="text-[0.8rem] font-bold text-pink-600 bg-pink-50 dark:bg-pink-900/30 dark:text-pink-400 px-2.5 py-1 rounded print:!text-[15px]">ស្រី</span>
-                  <span v-else class="text-[0.75rem] text-[var(--text-muted)] italic print:!text-[15px]">N/A</span>
+
+                <!-- Gender -->
+                <td class="px-3 py-3.5 text-center whitespace-nowrap align-middle" style="font-family: 'Khmer OS Battambang', 'Siemreap', sans-serif;">
+                  <span v-if="item.user_gender === 'M' || item.user_gender?.toUpperCase() === 'MALE' || item.user_gender === 'ប្រុស'" class="inline-block text-[0.72rem] font-medium text-[var(--info)] bg-[var(--info-bg)] border border-[var(--info)]/20 px-2 py-0.5 rounded-[var(--radius-sm)] print:!text-[13px]">ប្រុស</span>
+                  <span v-else-if="item.user_gender === 'F' || item.user_gender?.toUpperCase() === 'FEMALE' || item.user_gender === 'ស្រី'" class="inline-block text-[0.72rem] font-medium text-[var(--danger)] bg-[var(--danger-bg)] border border-[var(--danger)]/20 px-2 py-0.5 rounded-[var(--radius-sm)] print:!text-[13px]">ស្រី</span>
+                  <span v-else class="text-[0.72rem] text-[var(--text-muted)]">—</span>
                 </td>
-                <td class="px-6 py-5">
-                  <span class="font-bold text-[0.85rem] text-[var(--text-primary)] print:text-black print:!text-[15px]">{{ item.user_major || 'N/A' }}</span>
+
+                <!-- Major -->
+                <td class="px-4 py-3.5 align-middle">
+                  <span class="text-[0.82rem] text-[var(--text-secondary)] leading-snug line-clamp-2 max-w-[140px] print:max-w-none print:text-black print:!text-[14px]">{{ item.user_major || '—' }}</span>
                 </td>
-                <td class="px-6 py-5 print:align-top">
-                  <div class="flex flex-col max-w-[280px] print:max-w-none">
-                    <span class="font-bold text-[0.95rem] text-[var(--text-primary)] truncate print:whitespace-normal print:text-black print:!text-[15px]" :title="item.book_title">{{ item.book_title }}</span>
-                    <span class="text-[0.8rem] text-indigo-500 dark:text-indigo-400 font-bold truncate mt-1 bg-indigo-50 dark:bg-indigo-500/10 w-fit px-2 py-0.5 rounded-md print:bg-transparent print:px-0 print:text-slate-500 print:font-medium print:mt-1 print:whitespace-normal print:!text-[15px]">{{ item.book_author }}</span>
+
+                <!-- Book -->
+                <td class="px-4 py-3.5 align-middle print:align-top">
+                  <div class="flex flex-col max-w-[230px] print:max-w-none">
+                    <span class="font-semibold text-[0.88rem] text-[var(--text-primary)] truncate print:whitespace-normal print:text-black print:!text-[14px]" :title="item.book_title">{{ item.book_title }}</span>
+                    <span class="text-[0.74rem] text-[var(--accent-gold)] font-medium truncate mt-0.5 print:text-slate-500 print:whitespace-normal print:!text-[13px]">{{ item.book_author }}</span>
                   </div>
                 </td>
-                <td class="px-6 py-5 print:align-top">
-                  <div class="flex flex-col gap-2 print:gap-1.5" style="font-family: 'Khmer OS Battambang', sans-serif;">
-                    <div class="flex items-center gap-2 text-[0.82rem] print:!text-[15px]">
-                      <span class="text-[var(--text-muted)] font-bold w-12 shrink-0 print:text-slate-500" style="font-family: 'Siemreap', sans-serif;">ថ្ងៃខ្ចី៖</span>
-                      <span class="font-semibold text-[var(--text-primary)] print:text-black">{{ formatDate(item.borrow_date) }}</span>
+
+                <!-- Dates -->
+                <td class="px-4 py-3.5 align-middle whitespace-nowrap print:align-top">
+                  <div class="flex flex-col gap-1 text-[0.78rem] tabular-nums">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[var(--text-muted)] text-[0.72rem] w-11 shrink-0">ថ្ងៃខ្ចី៖</span>
+                      <span class="font-medium text-[var(--text-primary)] print:text-black">{{ formatDate(item.borrow_date) }}</span>
                     </div>
                     <div class="flex items-center gap-2">
-                      <span class="text-[0.75rem] font-bold text-[var(--text-muted)] w-12" style="font-family: 'Siemreap', sans-serif;">ថ្ងៃសង៖</span>
-                      <span class="font-bold print:!shadow-none" :class="isOverdue(item.due_date, item.status) ? 'text-rose-500 bg-rose-500/10 px-2 py-0.5 rounded-md border border-rose-500/20' : 'text-[var(--text-primary)]'" style="-webkit-print-color-adjust: exact; print-color-adjust: exact;">{{ formatDate(item.due_date) }}</span>
+                      <span class="text-[var(--text-muted)] text-[0.72rem] w-11 shrink-0">ថ្ងៃសង៖</span>
+                      <span class="font-medium" :class="isOverdue(item.due_date, item.status) ? 'text-[var(--danger)]' : 'text-[var(--text-secondary)]'">{{ formatDate(item.due_date) }}</span>
                     </div>
-                    <div v-if="item.status === 'returned' && item.return_date" class="flex items-center gap-2 mt-1">
-                      <span class="text-[0.75rem] font-bold text-[var(--text-muted)] w-12" style="font-family: 'Siemreap', sans-serif;">បានសង៖</span>
-                      <span class="text-[0.75rem] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20">{{ formatDate(item.return_date) }}</span>
+                    <div v-if="item.status === 'returned' && item.return_date" class="flex items-center gap-2">
+                      <span class="text-[var(--text-muted)] text-[0.72rem] w-11 shrink-0">បានសង៖</span>
+                      <span class="font-medium text-[var(--success)]">{{ formatDate(item.return_date) }}</span>
                     </div>
                   </div>
                 </td>
-                <td class="px-6 py-5 text-center align-middle print:align-top">
-                  <div class="flex flex-col items-center gap-1.5">
-                    <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[0.75rem] font-extrabold uppercase tracking-wider border transition-colors shadow-sm print:!shadow-none print:px-0 print:py-0 print:text-[12px] print:rounded-none print:border-none print:!bg-transparent print:!text-black print:font-bold" :class="getStatusBadgeClass(item.status)" style="font-family: 'Siemreap', sans-serif;">
-                      <span class="w-1.5 h-1.5 rounded-full print:hidden" :class="getStatusDotClass(item.status)" style="font-family: 'Siemreap', sans-serif;"></span>
+
+                <!-- Status -->
+                <td class="px-4 py-3.5 text-center align-middle whitespace-nowrap print:align-top">
+                  <div class="inline-flex flex-col items-center gap-1">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-sm)] text-[0.73rem] font-semibold whitespace-nowrap border print:px-0 print:py-0 print:text-[12px] print:border-none print:!bg-transparent print:!text-black" :class="getStatusBadgeClass(item.status)">
+                      <span class="w-1.5 h-1.5 rounded-full shrink-0 print:hidden" :class="getStatusDotClass(item.status)"></span>
                       {{ getStatusKhmer(item.status) }}
                     </span>
-                    <span v-if="isOverdue(item.due_date, item.status)" class="text-[0.7rem] font-black text-white bg-rose-500 px-2.5 py-1 rounded-md uppercase tracking-widest shadow-md shadow-rose-500/30 print:hidden animate-pulse flex flex-col items-center leading-tight">
-                      OVERDUE
-                      <span class="text-[0.55rem] font-bold opacity-90 capitalize tracking-normal text-rose-100">by {{ getOverdueTimeText(item.due_date) }}</span>
+                    <span v-if="isOverdue(item.due_date, item.status)" class="text-[0.62rem] font-semibold text-[var(--danger)] uppercase tracking-wider whitespace-nowrap print:hidden">
+                      Overdue · {{ getOverdueTimeText(item.due_date) }}
                     </span>
                   </div>
                 </td>
-                <td class="px-6 py-5 text-right align-middle rounded-r-xl print:hidden">
-                  <div class="flex justify-end gap-2.5">
+
+                <!-- Actions -->
+                <td class="px-5 py-3.5 text-right align-middle whitespace-nowrap print:hidden">
+                  <div class="inline-flex items-center justify-end gap-1.5">
                     <button 
                       v-if="item.status === 'pending'"
                       @click="updateStatus(item.id, 'approved', item)" 
-                      class="w-9 h-9 inline-flex items-center justify-center font-bold rounded-xl transition-all duration-300 ease-out active:scale-95 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500 hover:text-white hover:shadow-[0_4px_15px_rgba(16,185,129,0.4)] hover:-translate-y-1 border border-emerald-200 dark:border-emerald-500/20 hover:border-transparent group/btn"
-                      :class="loadingActionId === item.id && loadingActionType === 'approved' ? 'opacity-70 cursor-not-allowed' : ''"
+                      class="w-8 h-8 inline-flex items-center justify-center rounded-[var(--radius-md)] transition-colors bg-[var(--success-bg)] text-[var(--success)] border border-[var(--success)]/25 hover:bg-[var(--success)] hover:text-white cursor-pointer"
+                      :class="loadingActionId === item.id && loadingActionType === 'approved' ? 'opacity-60 cursor-not-allowed' : ''"
                       :disabled="loadingActionId === item.id"
                       title="Approve Request"
                     >
-                      <Loader2 v-if="loadingActionId === item.id && loadingActionType === 'approved'" :size="16" class="animate-spin" />
-                      <Check v-else :size="18" stroke-width="3" class="group-hover/btn:scale-110 transition-transform" />
+                      <Loader2 v-if="loadingActionId === item.id && loadingActionType === 'approved'" :size="14" class="animate-spin" />
+                      <Check v-else :size="15" />
                     </button>
 
                     <button 
                       v-if="item.status === 'pending'"
                       @click="updateStatus(item.id, 'rejected', item)" 
-                      class="w-9 h-9 inline-flex items-center justify-center font-bold rounded-xl transition-all duration-300 ease-out active:scale-95 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500 hover:text-white hover:shadow-[0_4px_15px_rgba(244,63,94,0.4)] hover:-translate-y-1 border border-rose-200 dark:border-rose-500/20 hover:border-transparent group/btn"
-                      :class="loadingActionId === item.id && loadingActionType === 'rejected' ? 'opacity-70 cursor-not-allowed' : ''"
+                      class="w-8 h-8 inline-flex items-center justify-center rounded-[var(--radius-md)] transition-colors bg-[var(--danger-bg)] text-[var(--danger)] border border-[var(--danger)]/25 hover:bg-[var(--danger)] hover:text-white cursor-pointer"
+                      :class="loadingActionId === item.id && loadingActionType === 'rejected' ? 'opacity-60 cursor-not-allowed' : ''"
                       :disabled="loadingActionId === item.id"
                       title="Reject Request"
                     >
-                      <Loader2 v-if="loadingActionId === item.id && loadingActionType === 'rejected'" :size="16" class="animate-spin" />
-                      <X v-else :size="18" stroke-width="3" class="group-hover/btn:scale-110 transition-transform" />
+                      <Loader2 v-if="loadingActionId === item.id && loadingActionType === 'rejected'" :size="14" class="animate-spin" />
+                      <X v-else :size="15" />
                     </button>
 
                     <button 
                       v-if="item.status === 'approved'"
                       @click="updateStatus(item.id, 'returned', item)" 
-                      class="inline-flex items-center justify-center gap-2 font-bold rounded-xl transition-all duration-300 ease-out active:scale-95 bg-white text-indigo-600 border border-indigo-200 hover:bg-indigo-50 hover:border-indigo-300 hover:shadow-[0_4px_12px_rgba(79,70,229,0.1)] hover:-translate-y-0.5 px-4 py-2 text-[0.85rem] dark:bg-indigo-500/10 dark:border-indigo-500/30 dark:text-indigo-400 dark:hover:bg-indigo-500/20"
-                      :class="loadingActionId === item.id && loadingActionType === 'returned' ? 'opacity-70 cursor-not-allowed' : ''"
+                      class="classic-btn-secondary inline-flex items-center justify-center gap-1.5 px-3 h-8 text-[0.76rem] font-semibold whitespace-nowrap cursor-pointer"
+                      :class="loadingActionId === item.id && loadingActionType === 'returned' ? 'opacity-60 cursor-not-allowed' : ''"
                       :disabled="loadingActionId === item.id"
                     >
-                      <Loader2 v-if="loadingActionId === item.id && loadingActionType === 'returned'" :size="15" class="animate-spin" />
-                      <RotateCcw v-else :size="15" /> 
-                      <span>{{ loadingActionId === item.id && loadingActionType === 'returned' ? 'Processing...' : 'Mark Returned' }}</span>
+                      <Loader2 v-if="loadingActionId === item.id && loadingActionType === 'returned'" :size="13" class="animate-spin" />
+                      <RotateCcw v-else :size="13" /> 
+                      <span>{{ loadingActionId === item.id && loadingActionType === 'returned' ? 'Saving...' : 'Mark Returned' }}</span>
                     </button>
 
                     <button 
                       v-if="item.status !== 'returned' && item.status !== 'rejected'"
                       @click="sendDueReminder(item)" 
-                      class="w-9 h-9 inline-flex items-center justify-center font-bold rounded-xl transition-all duration-300 ease-out active:scale-95 bg-slate-50 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400 hover:bg-indigo-500 hover:text-white hover:shadow-[0_4px_15px_rgba(79,70,229,0.4)] hover:-translate-y-1 border border-slate-200 dark:border-slate-600 hover:border-transparent group/btn"
-                      :class="loadingActionId === item.id && loadingActionType === 'reminder' ? 'opacity-70 cursor-not-allowed' : ''"
+                      class="w-8 h-8 inline-flex items-center justify-center rounded-[var(--radius-md)] transition-colors bg-transparent text-[var(--text-muted)] border border-[var(--border-color)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] cursor-pointer"
+                      :class="loadingActionId === item.id && loadingActionType === 'reminder' ? 'opacity-60 cursor-not-allowed' : ''"
                       :disabled="loadingActionId === item.id"
                       title="Send Due Date Reminder"
                     >
-                      <Loader2 v-if="loadingActionId === item.id && loadingActionType === 'reminder'" :size="15" class="animate-spin" />
-                      <BellRing v-else :size="15" class="group-hover/btn:-rotate-12 transition-transform" /> 
+                      <Loader2 v-if="loadingActionId === item.id && loadingActionType === 'reminder'" :size="14" class="animate-spin" />
+                      <BellRing v-else :size="14" /> 
                     </button>
 
-                    <div v-if="item.status === 'returned' || item.status === 'rejected'" class="flex items-center justify-end gap-3">
-                      <span class="text-[0.75rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                        <Check :size="14" /> Closed
+                    <template v-if="item.status === 'returned' || item.status === 'rejected'">
+                      <span class="text-[0.7rem] font-medium text-[var(--text-muted)] uppercase tracking-wider inline-flex items-center gap-1 mr-1">
+                        <Check :size="13" /> Closed
                       </span>
                       <button 
                         @click="deleteRequest(item)" 
-                        class="w-9 h-9 inline-flex items-center justify-center text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-all duration-300 hover:-translate-y-1 group/btn border border-transparent hover:border-rose-200 dark:hover:border-rose-500/30"
-                        :class="loadingActionId === item.id && loadingActionType === 'delete' ? 'cursor-not-allowed' : ''"
+                        class="w-8 h-8 inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger-bg)] rounded-[var(--radius-md)] transition-colors bg-transparent border border-transparent hover:border-[var(--danger)]/20 cursor-pointer"
                         :disabled="loadingActionId === item.id"
                         title="Delete Record"
                       >
-                        <Loader2 v-if="loadingActionId === item.id && loadingActionType === 'delete'" :size="16" class="animate-spin" />
-                        <Trash2 v-else :size="16" stroke-width="2" class="group-hover/btn:scale-110 transition-transform" />
+                        <Loader2 v-if="loadingActionId === item.id && loadingActionType === 'delete'" :size="14" class="animate-spin" />
+                        <Trash2 v-else :size="14" />
                       </button>
-                    </div>
+                    </template>
                   </div>
                 </td>
               </tr>
               
               <!-- Empty State -->
               <tr v-if="paginatedBorrowings.length === 0">
-                <td colspan="7" class="px-6 py-28 text-center border-none bg-transparent">
-                  <div class="flex flex-col items-center justify-center text-[var(--text-muted)] gap-6">
-                    <div class="relative w-24 h-24 flex items-center justify-center">
-                      <div class="absolute inset-0 bg-indigo-500/10 rounded-full animate-ping opacity-50"></div>
-                      <div class="absolute inset-4 bg-indigo-500/20 rounded-full"></div>
-                      <ClipboardList :size="48" stroke-width="1.5" class="text-indigo-500 relative z-10" />
-                    </div>
-                    <div class="flex flex-col gap-2">
-                      <p class="font-extrabold text-[1.2rem] text-[var(--text-primary)]">No {{ activeFilter !== 'all' ? activeFilter : '' }} requests</p>
-                      <p class="text-[0.95rem] max-w-sm mx-auto leading-relaxed">Your queue is completely clear. Any new borrowing requests will magically appear right here.</p>
-                    </div>
-                    <button v-if="activeFilter !== 'all'" @click="activeFilter = 'all'" class="mt-4 px-6 py-2.5 rounded-xl bg-indigo-50 text-indigo-600 font-bold hover:bg-indigo-100 transition-colors shadow-sm">View All Requests</button>
+                <td colspan="7" class="px-6 py-20 text-center border-none bg-transparent">
+                  <div class="flex flex-col items-center justify-center text-[var(--text-muted)] gap-3">
+                    <ClipboardList :size="36" stroke-width="1.5" class="opacity-45" />
+                    <p class="font-serif-classic font-bold text-[1.1rem] text-[var(--text-primary)]">No {{ activeFilter !== 'all' ? activeFilter : '' }} requests</p>
+                    <p class="text-[0.86rem] max-w-sm mx-auto leading-relaxed">Your queue is clear. New borrowing requests will appear here.</p>
+                    <button v-if="activeFilter !== 'all'" @click="activeFilter = 'all'" class="classic-btn-secondary mt-2 px-4 py-1.5 text-[0.82rem] cursor-pointer">View All Requests</button>
                   </div>
                 </td>
               </tr>
             </tbody>
-            
-
           </table>
         </div>
         
@@ -319,30 +313,30 @@
         </div>
 
         <!-- Pagination Nav Bar -->
-        <div v-if="totalPages > 1" class="flex justify-between items-center px-8 py-5 border-t border-[var(--border-color)]/50 bg-slate-50/50 dark:bg-slate-800/20 backdrop-blur-md print:hidden">
-          <div class="text-[0.85rem] text-[var(--text-muted)] font-medium">
-            Showing <span class="font-bold text-[var(--text-primary)]">{{ (currentPage - 1) * itemsPerPage + 1 }}</span> to <span class="font-bold text-[var(--text-primary)]">{{ Math.min(currentPage * itemsPerPage, filteredBorrowings.length) }}</span> of <span class="font-bold text-[var(--text-primary)]">{{ filteredBorrowings.length }}</span>
+        <div v-if="totalPages > 1" class="flex justify-between items-center px-5 py-3.5 border-t border-[var(--border-color)] bg-[var(--bg-secondary)]/40 print:hidden">
+          <div class="text-[0.8rem] text-[var(--text-muted)] tabular-nums">
+            Showing <span class="font-semibold text-[var(--text-primary)]">{{ (currentPage - 1) * itemsPerPage + 1 }}</span> to <span class="font-semibold text-[var(--text-primary)]">{{ Math.min(currentPage * itemsPerPage, filteredBorrowings.length) }}</span> of <span class="font-semibold text-[var(--text-primary)]">{{ filteredBorrowings.length }}</span>
           </div>
 
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2">
             <button 
               @click="currentPage--" 
               :disabled="currentPage === 1" 
-              class="w-[36px] h-[36px] rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-[var(--text-primary)] flex items-center justify-center transition-all duration-300 shadow-sm cursor-pointer hover:not(:disabled):bg-indigo-500 hover:not(:disabled):text-white hover:not(:disabled):border-transparent hover:not(:disabled):shadow-[0_4px_12px_rgba(79,70,229,0.3)] hover:not(:disabled):-translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed"
+              class="w-8 h-8 rounded-[var(--radius-md)] bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer hover:bg-[var(--bg-secondary)] disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              <ChevronLeft :size="18" />
+              <ChevronLeft :size="15" />
             </button>
 
-            <span class="text-[0.85rem] font-bold text-[var(--text-primary)] bg-slate-100 dark:bg-slate-800 px-4 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+            <span class="text-[0.8rem] font-medium text-[var(--text-primary)] px-2.5 py-1 tabular-nums">
               {{ currentPage }} / {{ totalPages }}
             </span>
 
             <button 
               @click="currentPage++" 
               :disabled="currentPage >= totalPages" 
-              class="w-[36px] h-[36px] rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-[var(--text-primary)] flex items-center justify-center transition-all duration-300 shadow-sm cursor-pointer hover:not(:disabled):bg-indigo-500 hover:not(:disabled):text-white hover:not(:disabled):border-transparent hover:not(:disabled):shadow-[0_4px_12px_rgba(79,70,229,0.3)] hover:not(:disabled):-translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed"
+              class="w-8 h-8 rounded-[var(--radius-md)] bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer hover:bg-[var(--bg-secondary)] disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              <ChevronRight :size="18" />
+              <ChevronRight :size="15" />
             </button>
           </div>
         </div>
@@ -661,29 +655,28 @@ function getOverdueTimeText(dueDate) {
 
 function getStatusBadgeClass(status) {
   const map = {
-    pending: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20',
-    approved: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/10 dark:text-indigo-400 dark:border-indigo-500/20',
-    returned: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20',
-    rejected: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20'
+    pending: 'bg-[var(--warning-bg)] text-[var(--warning)] border-[var(--warning)]/25',
+    approved: 'bg-[var(--info-bg)] text-[var(--info)] border-[var(--info)]/25',
+    returned: 'bg-[var(--success-bg)] text-[var(--success)] border-[var(--success)]/25',
+    rejected: 'bg-[var(--danger-bg)] text-[var(--danger)] border-[var(--danger)]/25'
   };
-  return map[status] || 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20';
+  return map[status] || 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-[var(--border-color)]';
 }
 
 function getStatusDotClass(status) {
   const map = {
-    pending: 'bg-amber-500',
-    approved: 'bg-indigo-500',
-    returned: 'bg-emerald-500',
-    rejected: 'bg-rose-500'
+    pending: 'bg-[var(--warning)]',
+    approved: 'bg-[var(--info)]',
+    returned: 'bg-[var(--success)]',
+    rejected: 'bg-[var(--danger)]'
   };
-  return map[status] || 'bg-slate-400';
+  return map[status] || 'bg-[var(--text-muted)]';
 }
 </script>
 
 <style scoped>
 table {
-  border-collapse: separate !important;
-  border-spacing: 0 8px !important;
+  border-collapse: collapse;
 }
 
 @media print {
@@ -694,7 +687,7 @@ table {
       font-family: 'Siemreap', sans-serif !important;
       font-size: 11px !important;
       font-weight: 600 !important;
-      color: #4f46e5 !important;
+      color: var(--accent-primary-hover) !important;
     }
   }
   

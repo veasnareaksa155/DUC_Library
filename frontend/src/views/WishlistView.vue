@@ -2,31 +2,27 @@
   <div class="max-w-[1280px] mx-auto px-6 pb-16 pt-6 max-sm:px-2 max-sm:pb-20 max-sm:pt-3">
 
     <!-- Notification Toast -->
-    <div v-if="toastMessage" class="flex items-center gap-3 px-4 py-3 mb-6 bg-emerald-500/12 border border-emerald-500/30 text-emerald-400 rounded-md bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-sm">
-      <CheckCircle2 :size="20" class="text-success" />
-      <span>{{ toastMessage }}</span>
-      <button @click="toastMessage = ''" class="ml-auto bg-transparent border-none text-inherit cursor-pointer p-1"><X :size="16" /></button>
+    <div v-if="toastMessage" class="flex items-center gap-3 px-4 py-3 mb-6 bg-[var(--success-bg)] border border-[var(--success)]/30 text-[var(--success)] rounded-[var(--radius-md)]">
+      <CheckCircle2 :size="18" />
+      <span class="text-[0.88rem] font-medium">{{ toastMessage }}</span>
+      <button @click="toastMessage = ''" class="ml-auto bg-transparent border-none text-inherit cursor-pointer p-1"><X :size="15" /></button>
     </div>
 
     <!-- Main Content Section -->
     <main>
-      <!-- Professional Header (Always Visible) -->
-      <div class="mb-10 flex flex-col md:flex-row items-start md:items-end justify-between gap-6 border-b border-[var(--border-color)] pb-6 max-sm:mb-6 max-sm:pb-4">
+      <!-- Classic Header -->
+      <div class="mb-8 flex flex-col md:flex-row items-start md:items-end justify-between gap-4 border-b border-[var(--border-color)] pb-5 max-sm:mb-6 max-sm:pb-4">
         <div>
-          <div class="flex items-center gap-3 mb-1">
-            <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-              <Bookmark :size="18" />
-            </div>
-            <h1 class="text-[1.75rem] max-sm:text-[1.5rem] font-bold text-[var(--text-primary)] tracking-tight">{{ localeStore.t('myCollection') }}</h1>
-          </div>
+          <span class="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold)] block mb-1">Personal Shelf</span>
+          <h1 class="font-serif-classic text-[1.9rem] max-sm:text-[1.5rem] font-bold text-[var(--text-primary)] tracking-tight mb-1">{{ localeStore.t('myCollection') }}</h1>
           <p class="text-[0.9rem] text-[var(--text-secondary)]">
             <template v-if="booksStore.loading">{{ localeStore.t('loadingCollection') }}</template>
             <template v-else>{{ localeStore.t('youHaveSaved') }} {{ wishlistBooks.length }} {{ wishlistBooks.length === 1 ? localeStore.t('bookSingular') : localeStore.t('booksPlural') }}</template>
           </p>
         </div>
         
-        <button @click="clearAllWishlist" :disabled="booksStore.loading || wishlistBooks.length === 0" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[0.85rem] font-medium text-[var(--text-secondary)] hover:text-red-500 hover:border-red-500/50 hover:bg-red-500/10 transition-colors group disabled:opacity-50 disabled:cursor-not-allowed">
-          <Trash2 :size="15" class="transition-transform group-hover:scale-110" /> 
+        <button @click="clearAllWishlist" :disabled="booksStore.loading || wishlistBooks.length === 0" class="classic-btn-secondary inline-flex items-center gap-2 px-3.5 py-2 text-[0.83rem] hover:!text-[var(--danger)] hover:!border-[var(--danger)]/40 hover:!bg-[var(--danger-bg)] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer">
+          <Trash2 :size="14" /> 
           <span>{{ localeStore.t('clearCollection') }}</span>
         </button>
       </div>
@@ -37,16 +33,14 @@
       </div>
 
       <!-- Empty State -->
-      <div v-else-if="wishlistBooks.length === 0" class="max-w-[540px] mx-auto my-16 p-12 text-center">
-        <div class="w-16 h-16 mx-auto mb-6 rounded-xl bg-[var(--bg-secondary)] flex items-center justify-center">
-          <Bookmark :size="32" class="text-[var(--text-muted)]" />
-        </div>
-        <h2 class="text-[1.25rem] font-bold text-[var(--text-primary)] mb-2">{{ localeStore.t('emptyCollection') }}</h2>
-        <p class="text-[0.9rem] text-[var(--text-secondary)] leading-relaxed mb-8">
+      <div v-else-if="wishlistBooks.length === 0" class="max-w-[500px] mx-auto my-16 p-10 text-center">
+        <Bookmark :size="40" stroke-width="1.5" class="text-[var(--text-muted)] opacity-50 mx-auto mb-4" />
+        <h2 class="font-serif-classic text-[1.25rem] font-bold text-[var(--text-primary)] mb-2">{{ localeStore.t('emptyCollection') }}</h2>
+        <p class="text-[0.9rem] text-[var(--text-secondary)] leading-relaxed mb-6">
           {{ localeStore.t('emptyCollectionSub') }}
         </p>
-        <router-link to="/catalog" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition-colors">
-          <BookOpen :size="16" /> {{ localeStore.t('browseCatalog') }}
+        <router-link to="/catalog" class="classic-btn-primary inline-flex items-center gap-2 px-5 py-2 text-[0.88rem] no-underline">
+          <BookOpen :size="15" /> {{ localeStore.t('browseCatalog') }}
         </router-link>
       </div>
 

@@ -1,11 +1,11 @@
-<template>
-  <main class="flex-1 py-8 px-10 pb-20 w-[calc(100%-280px)] max-w-none relative print:w-full print:px-0 print:py-0 print:pb-0">
+﻿<template>
+  <main class="flex-1 py-8 px-10 pb-20 flex-1 min-w-0 max-w-none relative print:w-full print:px-0 print:py-0 print:pb-0">
     <!-- Decorative Background Glow -->
-    <div class="absolute top-0 left-0 w-full h-[300px] bg-gradient-to-b from-indigo-500/10 to-transparent pointer-events-none -z-10"></div>
+    <div class="absolute top-0 left-0 w-full h-[300px] bg-gradient-to-b from-[var(--accent-primary)]/10 to-transparent pointer-events-none -z-10"></div>
     
     <header class="mb-10 flex flex-col gap-3 relative z-10">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center text-white shadow-lg shadow-none">
           <Settings :size="20" />
         </div>
         <h1 class="text-[2.2rem] font-extrabold tracking-tight text-[var(--text-primary)]">System Settings</h1>
@@ -20,7 +20,7 @@
         <div class="flex items-start justify-between mb-4">
           <div class="flex flex-col">
             <h3 class="text-[1.1rem] font-bold text-[var(--text-primary)] flex items-center gap-2">
-              <Calendar :size="18" class="text-indigo-500" />
+              <Calendar :size="18" class="text-[var(--accent-primary)]" />
               Borrowing Durations
             </h3>
             <p class="text-[0.85rem] text-[var(--text-secondary)] mt-1">Select the allowed time students can borrow physical books.</p>
@@ -31,7 +31,7 @@
           <label class="block text-[0.8rem] font-bold text-[var(--text-primary)] mb-2 uppercase tracking-wider">Configured Options</label>
           <div class="flex flex-wrap gap-2 mb-4 min-h-[40px]">
             <div v-for="(day, index) in localDurations" :key="index" class="relative group">
-              <span class="flex items-center justify-center bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 font-bold px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-500/20 text-[0.9rem] min-w-[3rem]">
+              <span class="flex items-center justify-center bg-[var(--bg-secondary)] dark:bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] dark:text-[var(--accent-primary)] font-bold px-3 py-1.5 rounded-lg border border-[var(--border-color)] dark:border-[var(--border-color)] text-[0.9rem] min-w-[3rem]">
                 {{ formatDuration(day) }}
               </span>
               <button @click="removeDuration(index)" class="absolute -top-2 -right-2 w-5 h-5 bg-rose-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md hover:scale-110 active:scale-95 cursor-pointer">
@@ -45,14 +45,14 @@
               v-model.number="newDuration" 
               type="number" 
               placeholder="e.g. 7" 
-              class="w-24 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-[0.9rem] font-medium text-[var(--text-primary)] outline-none focus:border-indigo-500 transition-colors"
+              class="w-24 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-[0.9rem] font-medium text-[var(--text-primary)] outline-none focus:border-[var(--border-color)] transition-colors"
               @keyup.enter="addDuration"
             />
-            <select v-model="newDurationUnit" class="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-[0.9rem] font-medium text-[var(--text-primary)] outline-none focus:border-indigo-500 transition-colors">
+            <select v-model="newDurationUnit" class="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-[0.9rem] font-medium text-[var(--text-primary)] outline-none focus:border-[var(--border-color)] transition-colors">
               <option value="m">Minutes</option>
               <option value="d">Days</option>
             </select>
-            <button @click="addDuration" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 rounded-xl text-[0.9rem] font-bold shadow-md shadow-indigo-500/20 transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer">Add</button>
+            <button @click="addDuration" class="bg-[var(--accent-primary)] hover:bg-[var(--accent-primary)] text-white px-4 rounded-xl text-[0.9rem] font-bold shadow-md shadow-none transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer">Add</button>
           </div>
         </div>
 

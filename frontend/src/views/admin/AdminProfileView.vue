@@ -1,14 +1,14 @@
-<template>
-<main class="flex-1 py-8 px-10 pb-16 w-[calc(100%-280px)] max-w-none">
+﻿<template>
+<main class="flex-1 py-8 px-10 pb-16 flex-1 min-w-0 max-w-none">
       <header class="mb-10">
         <h1 class="text-[2.2rem] font-extrabold text-[var(--text-primary)] mb-2 tracking-tight">My Admin Profile</h1>
         <p class="text-[1.05rem] text-[var(--text-secondary)]">Manage your library administrator account and privileges.</p>
       </header>
 
       <!-- Banner Card -->
-      <div class="flex flex-col md:flex-row md:items-center gap-7 p-9 bg-gradient-to-br from-indigo-500/10 to-violet-500/5 border border-indigo-500/20 rounded-[2rem] mb-10 max-w-[800px]">
+      <div class="flex flex-col md:flex-row md:items-center gap-7 p-9 bg-gradient-to-br from-[var(--accent-primary)]/10 to-[var(--accent-primary)]/5 border border-[var(--border-color)] rounded-[var(--radius-xl)] mb-10 max-w-[800px]">
         <div class="relative shrink-0 cursor-pointer group" @click="triggerPhotoSelect" title="Click to Change Profile Photo">
-          <div class="w-[110px] h-[110px] rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-white font-extrabold text-5xl flex items-center justify-center shadow-[0_8px_25px_rgba(99,102,241,0.3),inset_0_2px_4px_rgba(255,255,255,0.3)] overflow-hidden border-[5px] border-[var(--bg-card)] transition-all duration-300 group-hover:scale-105 group-hover:border-indigo-500/40">
+          <div class="w-[110px] h-[110px] rounded-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] text-white font-extrabold text-5xl flex items-center justify-center shadow-[0_8px_25px_rgba(99,102,241,0.3),inset_0_2px_4px_rgba(255,255,255,0.3)] overflow-hidden border-[5px] border-[var(--bg-card)] transition-all duration-300 group-hover:scale-105 group-hover:border-[var(--border-color)]">
             <img v-if="user?.profile_photo" :src="user.profile_photo" class="w-full h-full rounded-full object-cover" alt="Profile Photo" />
             <span v-else>{{ (user?.name_latin || user?.name || 'A').charAt(0).toUpperCase() }}</span>
           </div>
@@ -27,7 +27,7 @@
           <div class="text-[1rem] font-mono text-[var(--text-muted)]">{{ user?.email || 'admin@duc.com' }}</div>
         </div>
 
-        <button @click="triggerPhotoSelect" class="bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center w-full md:w-auto gap-2 cursor-pointer transition-all duration-200 z-10 hover:bg-indigo-500/10 hover:border-indigo-500/30 hover:text-indigo-500 hover:-translate-y-[2px] mt-4 md:mt-0" :disabled="uploading">
+        <button @click="triggerPhotoSelect" class="bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center w-full md:w-auto gap-2 cursor-pointer transition-all duration-200 z-10 hover:bg-[var(--accent-primary)]/10 hover:border-[var(--border-color)] hover:text-[var(--accent-primary)] hover:-translate-y-[2px] mt-4 md:mt-0" :disabled="uploading">
           <Camera :size="16" /> {{ uploading ? 'Uploading...' : 'Change Photo' }}
         </button>
         <input type="file" ref="fileInputRef" accept="image/*" @change="onPhotoSelected" class="hidden" />
@@ -38,7 +38,7 @@
 
 
       <!-- Admin Details Card -->
-      <div class="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[2rem] p-9 shadow-[0_4px_20px_rgba(0,0,0,0.03)] max-w-[800px] transition-all duration-300 hover:shadow-[0_10px_30px_rgba(0,0,0,0.06)] hover:-translate-y-[2px]">
+      <div class="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-xl)] p-9 shadow-[0_4px_20px_rgba(0,0,0,0.03)] max-w-[800px] transition-all duration-300 hover:shadow-[0_10px_30px_rgba(0,0,0,0.06)] hover:-translate-y-[2px]">
         <div class="flex items-center gap-3.5 mb-7 pb-7 border-b border-dashed border-[var(--border-color)]">
           <ShieldCheck :size="26" class="text-amber-500" stroke-width="2.5" />
           <h4 class="text-[1.3rem] font-extrabold text-[var(--text-primary)] m-0">Admin Details</h4>

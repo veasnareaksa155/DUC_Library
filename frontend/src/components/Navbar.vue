@@ -1,47 +1,50 @@
 <template>
-  <header class="sticky top-0 z-50 bg-[var(--bg-card)] backdrop-blur-md border-b border-[var(--border-color)] py-3.5 transition-colors duration-300 hidden md:block">
-    <div class="max-w-[1280px] mx-auto px-4 lg:px-6 flex items-center justify-between w-full">
+  <header class="sticky top-0 z-50 bg-[var(--bg-card)]/95 backdrop-blur-sm border-b border-[var(--border-color)] transition-colors duration-200 hidden md:block">
+    <div class="max-w-[1280px] mx-auto px-4 lg:px-6 h-16 flex items-center justify-between w-full">
       
       <!-- Left Section: Logo + Navigation -->
-      <div class="flex items-center gap-6 lg:gap-10">
-        <router-link to="/" class="flex items-center gap-2 lg:gap-3 no-underline group shrink-0" @click="goHome">
-          <img src="/duc-logo.png" alt="DUC Logo" class="h-9 lg:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105" />
-          <span class="text-[1.1rem] lg:text-[1.2rem] font-bold text-[var(--text-primary)] tracking-tight whitespace-nowrap">DUC Library</span>
+      <div class="flex items-center gap-8 lg:gap-12 h-full">
+        <router-link to="/" class="flex items-center gap-2.5 lg:gap-3 no-underline shrink-0" @click="goHome">
+          <img src="/duc-logo.png" alt="DUC Logo" class="h-8 lg:h-9 w-auto object-contain" />
+          <div class="flex flex-col leading-none">
+            <span class="font-serif-classic text-[1.08rem] lg:text-[1.15rem] font-bold text-[var(--text-primary)] tracking-tight whitespace-nowrap">DUC Library</span>
+            <span class="hidden lg:block text-[0.6rem] uppercase tracking-[0.14em] text-[var(--accent-gold)] font-semibold mt-0.5">Digital Archive</span>
+          </div>
         </router-link>
 
-        <nav class="flex items-center gap-1 lg:gap-2">
+        <nav class="flex items-center gap-1 lg:gap-2 h-full">
           <button 
             @click="goHome" 
-            class="group flex items-center gap-2 px-3.5 py-2 rounded-xl text-[0.85rem] lg:text-[0.9rem] transition-all duration-300 border-none font-inherit cursor-pointer whitespace-nowrap" 
-            :class="route.path === '/' && booksStore.selectedCategory !== 'wishlist' ? 'text-[var(--nav-active-text)] font-bold bg-[var(--nav-active-bg)]' : 'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium hover:bg-[var(--bg-card-hover)]'"
+            class="relative h-full flex items-center gap-2 px-3 text-[0.86rem] transition-colors duration-150 border-none bg-transparent font-inherit cursor-pointer whitespace-nowrap" 
+            :class="route.path === '/' && booksStore.selectedCategory !== 'wishlist' ? 'text-[var(--accent-primary)] font-semibold after:content-[\'\'] after:absolute after:bottom-0 after:left-2 after:right-2 after:h-[2px] after:bg-[var(--accent-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium'"
           >
-            <Home :size="16" :stroke-width="2" />
+            <Home :size="15" :stroke-width="1.8" />
             <span class="hidden lg:inline">{{ localeStore.t('home') || 'Home' }}</span>
           </button>
 
           <button 
             @click="goCatalog" 
-            class="group flex items-center gap-2 px-3.5 py-2 rounded-xl text-[0.85rem] lg:text-[0.9rem] transition-all duration-300 border-none font-inherit cursor-pointer whitespace-nowrap" 
-            :class="route.path === '/catalog' && booksStore.selectedCategory !== 'wishlist' ? 'text-[var(--nav-active-text)] font-bold bg-[var(--nav-active-bg)]' : 'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium hover:bg-[var(--bg-card-hover)]'"
+            class="relative h-full flex items-center gap-2 px-3 text-[0.86rem] transition-colors duration-150 border-none bg-transparent font-inherit cursor-pointer whitespace-nowrap" 
+            :class="route.path === '/catalog' && booksStore.selectedCategory !== 'wishlist' ? 'text-[var(--accent-primary)] font-semibold after:content-[\'\'] after:absolute after:bottom-0 after:left-2 after:right-2 after:h-[2px] after:bg-[var(--accent-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium'"
           >
-            <Tags :size="18" :stroke-width="route.path === '/catalog' ? 2.5 : 2" class="transition-transform duration-300 group-hover:scale-110" />
+            <Tags :size="15" :stroke-width="1.8" />
             <span class="hidden lg:inline">{{ localeStore.t('catalog') }}</span>
           </button>
 
-          <router-link v-if="authStore.isAuthenticated && authStore.user?.role !== 'admin'" to="/my-borrowings" class="group flex items-center gap-2 px-3.5 py-2 rounded-xl text-[0.85rem] lg:text-[0.9rem] transition-all duration-300 border-none no-underline whitespace-nowrap" :class="route.path === '/my-borrowings' ? 'text-[var(--nav-active-text)] font-bold bg-[var(--nav-active-bg)]' : 'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium hover:bg-[var(--bg-card-hover)]'" @click="booksStore.selectedCategory = 'all'">
-            <Bookmark :size="16" :stroke-width="route.path === '/my-borrowings' ? 2.5 : 2" />
+          <router-link v-if="authStore.isAuthenticated && authStore.user?.role !== 'admin'" to="/my-borrowings" class="relative h-full flex items-center gap-2 px-3 text-[0.86rem] transition-colors duration-150 no-underline whitespace-nowrap" :class="route.path === '/my-borrowings' ? 'text-[var(--accent-primary)] font-semibold after:content-[\'\'] after:absolute after:bottom-0 after:left-2 after:right-2 after:h-[2px] after:bg-[var(--accent-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium'" @click="booksStore.selectedCategory = 'all'">
+            <Bookmark :size="15" :stroke-width="1.8" />
             <span class="hidden lg:inline">{{ localeStore.t('myBorrowings') }}</span>
           </router-link>
 
-          <router-link v-if="authStore.isAuthenticated && authStore.user?.role !== 'admin'" to="/wishlist" class="group flex items-center gap-2 px-3.5 py-2 rounded-xl text-[0.85rem] lg:text-[0.9rem] transition-all duration-300 border-none no-underline whitespace-nowrap" :class="route.path === '/wishlist' ? 'text-[var(--nav-active-text)] font-bold bg-[var(--nav-active-bg)]' : 'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium hover:bg-[var(--bg-card-hover)]'">
-            <Library :size="16" :stroke-width="route.path === '/wishlist' ? 2.5 : 2" />
+          <router-link v-if="authStore.isAuthenticated && authStore.user?.role !== 'admin'" to="/wishlist" class="relative h-full flex items-center gap-2 px-3 text-[0.86rem] transition-colors duration-150 no-underline whitespace-nowrap" :class="route.path === '/wishlist' ? 'text-[var(--accent-primary)] font-semibold after:content-[\'\'] after:absolute after:bottom-0 after:left-2 after:right-2 after:h-[2px] after:bg-[var(--accent-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium'">
+            <Library :size="15" :stroke-width="1.8" />
             <span class="hidden lg:inline">{{ localeStore.t('wishlist') || 'My Collection' }}</span>
           </router-link>
 
           <div v-if="authStore.user?.role === 'admin'" class="flex items-center gap-2 ml-2">
             <span class="w-px h-4 bg-[var(--border-color)] mx-1"></span>
-            <router-link to="/admin" class="group flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[0.85rem] font-semibold text-[var(--accent-primary)] bg-[var(--accent-primary)]/10 hover:bg-[var(--accent-primary)]/20 transition-colors no-underline whitespace-nowrap">
-              <LayoutDashboard :size="15" />
+            <router-link to="/admin" class="flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-md)] text-[0.8rem] font-semibold text-[var(--accent-primary)] border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-card-hover)] transition-colors no-underline whitespace-nowrap">
+              <LayoutDashboard :size="14" />
               <span class="hidden lg:inline">{{ localeStore.t('adminPortal') }}</span>
             </router-link>
           </div>
@@ -49,60 +52,53 @@
       </div>
 
       <!-- Right Section: Actions -->
-      <div class="flex items-center gap-2 lg:gap-3 shrink-0 ml-4">
-
-
-
-
+      <div class="flex items-center gap-2 shrink-0 ml-4">
         <!-- Notifications -->
         <button 
           v-if="authStore.isAuthenticated"
           @click="notifStore.toggleDrawer()" 
-          class="relative w-8 h-8 rounded-md bg-transparent text-[var(--text-secondary)] flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-primary)] border-none" 
+          class="relative w-8 h-8 rounded-[var(--radius-md)] bg-transparent text-[var(--text-secondary)] flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] border-none" 
           :title="localeStore.t('notifications')"
         >
-          <Bell :size="16" />
-          <span v-if="notifStore.unreadCount > 0" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 border-2 border-[var(--bg-card)]"></span>
+          <Bell :size="16" :stroke-width="1.8" />
+          <span v-if="notifStore.unreadCount > 0" class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[var(--danger)]"></span>
         </button>
 
         <!-- PWA Install -->
         <button 
           v-if="canInstallPwa" 
           @click="installPwaApp" 
-          class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[0.75rem] font-bold border border-emerald-200 dark:border-emerald-500/20 cursor-pointer transition-colors hover:bg-emerald-100 dark:hover:bg-emerald-500/20" 
+          class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[var(--radius-md)] bg-[var(--success-bg)] text-[var(--success)] text-[0.75rem] font-semibold border border-[var(--border-color)] cursor-pointer transition-opacity hover:opacity-85" 
           :title="localeStore.t('installAppTitle')"
         >
-          <Download :size="14" />
+          <Download :size="13" />
           <span>{{ localeStore.t('install') }}</span>
         </button>
 
-        <!-- User Profile Pill -->
+        <!-- User Profile -->
         <template v-if="authStore.isAuthenticated">
-          <div class="h-5 w-px bg-[var(--border-color)] mx-1 hidden sm:block"></div>
+          <div class="h-4 w-px bg-[var(--border-color)] mx-1 hidden sm:block"></div>
           
-          <div @click="router.push(authStore.user?.role === 'admin' ? '/admin/profile' : '/profile')" :title="localeStore.t('viewProfile')" class="flex items-center gap-2 p-1 pr-3 lg:pr-4 bg-transparent border border-[var(--border-color)] rounded-full cursor-pointer transition-colors hover:bg-[var(--bg-card-hover)]">
-            <div class="w-7 h-7 rounded-full bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] flex items-center justify-center font-bold text-[0.75rem] overflow-hidden shrink-0">
+          <div @click="router.push(authStore.user?.role === 'admin' ? '/admin/profile' : '/profile')" :title="localeStore.t('viewProfile')" class="flex items-center gap-2 py-1 pl-1 pr-3 bg-transparent border border-[var(--border-color)] rounded-[var(--radius-md)] cursor-pointer transition-colors hover:bg-[var(--bg-secondary)]">
+            <div class="w-6 h-6 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] text-white dark:text-[#12151A] flex items-center justify-center font-semibold text-[0.72rem] overflow-hidden shrink-0">
               <img v-if="authStore.user?.profile_photo" :src="authStore.user.profile_photo" class="w-full h-full object-cover" />
               <span v-else>{{ authStore.user?.name?.charAt(0).toUpperCase() }}</span>
             </div>
-            <span class="hidden sm:block text-[0.8rem] font-semibold text-[var(--text-primary)] truncate max-w-[100px]">{{ authStore.user?.name }}</span>
+            <span class="hidden sm:block text-[0.8rem] font-medium text-[var(--text-primary)] truncate max-w-[110px]">{{ authStore.user?.name }}</span>
           </div>
-
-
-          <div class="h-5 w-px bg-[var(--border-color)] mx-1 hidden sm:block"></div>
 
           <!-- Settings -->
           <button 
             @click="isSettingsOpen = true" 
-            class="w-8 h-8 rounded-md bg-transparent text-[var(--text-secondary)] flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-primary)] border-none" 
+            class="w-8 h-8 rounded-[var(--radius-md)] bg-transparent text-[var(--text-secondary)] flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] border-none" 
             :title="localeStore.t('accountSettings')"
           >
-            <Settings :size="16" />
+            <Settings :size="16" :stroke-width="1.8" />
           </button>
         </template>
 
         <template v-else>
-          <router-link to="/login" class="px-5 py-2 rounded-[10px] bg-[var(--text-primary)] text-[var(--bg-primary)] text-[0.85rem] font-extrabold hover:scale-105 active:scale-95 transition-all duration-300 shadow-[0_4px_12px_rgba(0,0,0,0.1)] no-underline flex items-center justify-center">{{ localeStore.t('logIn') }}</router-link>
+          <router-link to="/login" class="classic-btn-primary px-4 py-1.5 text-[0.82rem] no-underline flex items-center justify-center">{{ localeStore.t('logIn') }}</router-link>
         </template>
       </div>
     </div>
@@ -113,52 +109,48 @@
 
     <!-- Check-In Modal -->
     <div v-if="checkinStore.isCheckinModalOpen" class="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6" @click.self="checkinStore.closeModal()">
-      <div class="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/70 backdrop-blur-md transition-all duration-500 animate-in fade-in"></div>
+      <div class="absolute inset-0 bg-black/50 backdrop-blur-[2px] transition-opacity"></div>
       
-      <div class="relative w-full max-w-[420px] bg-[var(--bg-card)] rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.15)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.4)] border border-[var(--border-color)] overflow-hidden text-center p-8 max-sm:p-6 animate-[fadeInUp_0.4s_cubic-bezier(0.16,1,0.3,1)_both] transform-gpu">
+      <div class="relative w-full max-w-[400px] bg-[var(--bg-card)] rounded-[var(--radius-xl)] shadow-[var(--shadow-panel)] border border-[var(--border-color)] overflow-hidden text-center p-7 max-sm:p-5 animate-fade-in">
         <!-- Close Button -->
-        <button @click="checkinStore.closeModal()" class="absolute z-50 top-5 right-5 w-8 h-8 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] bg-[var(--bg-secondary)] hover:bg-[var(--border-color)] border border-[var(--border-color)] rounded-full transition-all duration-300 hover:rotate-90 cursor-pointer shadow-sm">
-          <X :size="16" stroke-width="2.5" />
+        <button @click="checkinStore.closeModal()" class="absolute z-50 top-4 right-4 w-8 h-8 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] bg-transparent hover:bg-[var(--bg-secondary)] rounded-[var(--radius-md)] transition-colors cursor-pointer">
+          <X :size="16" />
         </button>
         
         <!-- Icon Container -->
-        <div class="flex justify-center mb-6 relative">
-          <!-- Pulse rings -->
-          <div v-if="checkinStore.isCheckingIn" class="absolute inset-0 m-auto w-20 h-20 bg-indigo-500/20 rounded-full animate-ping"></div>
-          
-          <div class="relative w-20 h-20 rounded-[1.5rem] flex items-center justify-center shadow-[0_8px_20px_rgba(99,102,241,0.3)] transform transition-transform duration-500" 
-               :class="checkinStatus === 'success' || checkinStore.hasCheckedInToday ? 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-[0_8px_20px_rgba(16,185,129,0.3)] scale-110' : (checkinStatus === 'error' ? 'bg-gradient-to-br from-rose-400 to-rose-600 text-white shadow-[0_8px_20px_rgba(244,63,94,0.3)]' : 'bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white')">
-            
-            <Loader2 v-if="checkinStore.isCheckingIn" class="animate-spin text-white" :size="34" stroke-width="2.5" />
-            <MapPin v-else-if="!checkinStore.hasCheckedInToday && checkinStatus !== 'error' && checkinStatus !== 'success'" :size="34" stroke-width="2.5" class="animate-bounce" />
-            <CheckCircle v-else-if="checkinStatus === 'success' || checkinStore.hasCheckedInToday" :size="34" stroke-width="2.5" class="animate-in zoom-in" />
-            <AlertTriangle v-else-if="checkinStatus === 'error'" :size="34" stroke-width="2.5" />
+        <div class="flex justify-center mb-5">
+          <div class="w-14 h-14 rounded-full flex items-center justify-center border" 
+               :class="checkinStatus === 'success' || checkinStore.hasCheckedInToday ? 'bg-[var(--success-bg)] border-[var(--success)]/30 text-[var(--success)]' : (checkinStatus === 'error' ? 'bg-[var(--danger-bg)] border-[var(--danger)]/30 text-[var(--danger)]' : 'bg-[var(--bg-secondary)] border-[var(--border-color)] text-[var(--accent-primary)]')">
+            <Loader2 v-if="checkinStore.isCheckingIn" class="animate-spin" :size="24" />
+            <MapPin v-else-if="!checkinStore.hasCheckedInToday && checkinStatus !== 'error' && checkinStatus !== 'success'" :size="24" />
+            <CheckCircle v-else-if="checkinStatus === 'success' || checkinStore.hasCheckedInToday" :size="24" />
+            <AlertTriangle v-else-if="checkinStatus === 'error'" :size="24" />
           </div>
         </div>
 
         <!-- Typography -->
-        <h2 class="text-[1.65rem] font-black text-[var(--text-primary)] tracking-tight mb-3">
+        <h2 class="font-serif-classic text-[1.4rem] font-bold text-[var(--text-primary)] tracking-tight mb-2">
           {{ checkinStore.hasCheckedInToday ? localeStore.t('checkedInSuccess') : (checkinStore.isCheckingIn ? localeStore.t('verifyingLocation') : localeStore.t('libraryCheckIn')) }}
         </h2>
         
-        <p v-if="checkinStatus === 'error'" class="text-[0.95rem] text-rose-500 font-medium mb-8 leading-relaxed px-2 bg-rose-500/10 border border-rose-500/20 py-3 rounded-xl">{{ checkinErrorMsg }}</p>
-        <p v-else-if="checkinStore.hasCheckedInToday" class="text-[0.95rem] text-[var(--text-secondary)] font-medium mb-8 leading-relaxed px-2">
+        <p v-if="checkinStatus === 'error'" class="text-[0.88rem] text-[var(--danger)] font-medium mb-6 leading-relaxed px-3 bg-[var(--danger-bg)] border border-[var(--danger)]/20 py-2.5 rounded-[var(--radius-md)]">{{ checkinErrorMsg }}</p>
+        <p v-else-if="checkinStore.hasCheckedInToday" class="text-[0.88rem] text-[var(--text-secondary)] mb-6 leading-relaxed">
           {{ localeStore.t('checkinSuccessMsg') }}
         </p>
-        <p v-else class="text-[0.95rem] text-[var(--text-secondary)] font-medium mb-8 leading-relaxed px-2">
+        <p v-else class="text-[0.88rem] text-[var(--text-secondary)] mb-6 leading-relaxed">
           {{ localeStore.t('checkinDesc') }}
         </p>
 
         <!-- Actions -->
-        <button v-if="!checkinStore.hasCheckedInToday && checkinStatus !== 'error'" @click="performCheckin" class="w-full py-3.5 rounded-[16px] font-extrabold text-[1.05rem] text-[var(--bg-primary)] bg-[var(--text-primary)] hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_8px_20px_rgba(0,0,0,0.1)] dark:shadow-[0_8px_20px_rgba(255,255,255,0.1)] border-none cursor-pointer flex items-center justify-center gap-2.5 group" :disabled="checkinStore.isCheckingIn">
-          <MapPin :size="20" stroke-width="2.5" class="group-hover:-translate-y-1 transition-transform" /> 
+        <button v-if="!checkinStore.hasCheckedInToday && checkinStatus !== 'error'" @click="performCheckin" class="classic-btn-primary w-full py-2.5 text-[0.9rem] flex items-center justify-center gap-2 cursor-pointer" :disabled="checkinStore.isCheckingIn">
+          <MapPin :size="16" /> 
           {{ checkinStore.isCheckingIn ? localeStore.t('locating') : localeStore.t('shareLocation') }}
         </button>
-        <button v-else-if="checkinStatus === 'error'" @click="performCheckin" class="w-full py-3.5 rounded-[16px] font-extrabold text-[1.05rem] text-[var(--bg-primary)] bg-[var(--text-primary)] hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_8px_20px_rgba(0,0,0,0.1)] border-none cursor-pointer flex items-center justify-center gap-2.5" :disabled="checkinStore.isCheckingIn">
-          <RefreshCw :size="20" stroke-width="2.5" :class="{ 'animate-spin': checkinStore.isCheckingIn }" /> 
+        <button v-else-if="checkinStatus === 'error'" @click="performCheckin" class="classic-btn-primary w-full py-2.5 text-[0.9rem] flex items-center justify-center gap-2 cursor-pointer" :disabled="checkinStore.isCheckingIn">
+          <RefreshCw :size="16" :class="{ 'animate-spin': checkinStore.isCheckingIn }" /> 
           {{ checkinStore.isCheckingIn ? localeStore.t('trying') : localeStore.t('tryAgain') }}
         </button>
-        <button v-else @click="checkinStore.closeModal()" class="w-full py-3.5 mt-2 rounded-[16px] font-extrabold text-[1.05rem] text-[var(--text-primary)] bg-[var(--bg-secondary)] hover:bg-[var(--border-color)] transition-all active:scale-[0.98] border border-[var(--border-color)] cursor-pointer">{{ localeStore.t('done') }}</button>
+        <button v-else @click="checkinStore.closeModal()" class="classic-btn-secondary w-full py-2.5 text-[0.9rem] cursor-pointer">{{ localeStore.t('done') }}</button>
       </div>
     </div>
     

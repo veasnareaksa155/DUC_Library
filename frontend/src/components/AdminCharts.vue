@@ -1,15 +1,15 @@
 <template>
-  <div class="grid grid-cols-[1.6fr_1fr] max-lg:grid-cols-1 gap-5 mb-8">
+  <div class="grid grid-cols-[1.6fr_1fr] max-lg:grid-cols-1 gap-4 mb-7">
     <!-- Bar Chart: Monthly Activity Trends -->
-    <div class="p-6 flex flex-col bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+    <div class="p-6 flex flex-col bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-subtle)]">
       <div class="flex justify-between items-start mb-5">
         <div>
-          <h3 class="text-[1.1rem] font-bold">Monthly Borrowing & Return Trends</h3>
-          <p class="text-[0.8rem] text-[var(--text-muted)]">Annual borrowing activity breakdown (2026)</p>
+          <h3 class="font-serif-classic text-[1.1rem] font-bold text-[var(--text-primary)]">Monthly Borrowing & Return Trends</h3>
+          <p class="text-[0.78rem] text-[var(--text-muted)]">Annual borrowing activity breakdown (2026)</p>
         </div>
-        <div class="flex gap-[0.85rem] text-[0.8rem] text-[var(--text-secondary)]">
-          <span class="flex items-center gap-[0.35rem] font-semibold"><span class="w-[9px] h-[9px] rounded-full inline-block bg-indigo-500"></span> Borrowed</span>
-          <span class="flex items-center gap-[0.35rem] font-semibold"><span class="w-[9px] h-[9px] rounded-full inline-block bg-emerald-500"></span> Returned</span>
+        <div class="flex gap-3.5 text-[0.78rem] text-[var(--text-secondary)]">
+          <span class="flex items-center gap-1.5 font-medium"><span class="w-2 h-2 rounded-full inline-block bg-[var(--accent-primary)]"></span> Borrowed</span>
+          <span class="flex items-center gap-1.5 font-medium"><span class="w-2 h-2 rounded-full inline-block bg-[var(--success)]"></span> Returned</span>
         </div>
       </div>
 
@@ -29,8 +29,9 @@
               :y="150 - (m.borrowed ? Math.max(8, (m.borrowed / (maxVal || 1)) * 120) : 0)" 
               width="11" 
               :height="m.borrowed ? Math.max(8, (m.borrowed / (maxVal || 1)) * 120) : 0" 
-              rx="3"
-              class="transition-all duration-500 ease-[var(--spring-ease)] hover:opacity-85 hover:cursor-pointer fill-indigo-500"
+              rx="2"
+              class="transition-opacity duration-200 hover:opacity-80 hover:cursor-pointer"
+              style="fill: var(--accent-primary);"
             >
               <title>{{ m.month }}: {{ m.borrowed }} Borrowed</title>
             </rect>
@@ -41,25 +42,26 @@
               :y="150 - (m.returned ? Math.max(8, (m.returned / (maxVal || 1)) * 120) : 0)" 
               width="11" 
               :height="m.returned ? Math.max(8, (m.returned / (maxVal || 1)) * 120) : 0" 
-              rx="3"
-              class="transition-all duration-500 ease-[var(--spring-ease)] hover:opacity-85 hover:cursor-pointer fill-emerald-500"
+              rx="2"
+              class="transition-opacity duration-200 hover:opacity-80 hover:cursor-pointer"
+              style="fill: var(--success);"
             >
               <title>{{ m.month }}: {{ m.returned }} Returned</title>
             </rect>
 
             <!-- Month Label -->
-            <text :x="11" y="168" text-anchor="middle" class="text-[10px] fill-[var(--text-muted)] font-semibold">{{ m.month }}</text>
+            <text :x="11" y="168" text-anchor="middle" class="text-[10px] fill-[var(--text-muted)] font-medium">{{ m.month }}</text>
           </g>
         </svg>
       </div>
     </div>
 
     <!-- Doughnut Chart & Category Breakdown -->
-    <div class="p-6 flex flex-col bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+    <div class="p-6 flex flex-col bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-subtle)]">
       <div class="flex justify-between items-start mb-5">
         <div>
-          <h3 class="text-[1.1rem] font-bold">Borrowing Status Distribution</h3>
-          <p class="text-[0.8rem] text-[var(--text-muted)]">Real-time status metrics of all requests</p>
+          <h3 class="font-serif-classic text-[1.1rem] font-bold text-[var(--text-primary)]">Borrowing Status Distribution</h3>
+          <p class="text-[0.78rem] text-[var(--text-muted)]">Real-time status metrics of all requests</p>
         </div>
       </div>
 
@@ -69,114 +71,114 @@
             <circle 
               cx="50" cy="50" r="38" 
               fill="none" 
-              stroke="rgba(125,125,125,0.1)" 
-              stroke-width="12" 
+              stroke="rgba(125,125,125,0.12)" 
+              stroke-width="11" 
             />
             <!-- Approved Arc -->
             <circle 
               cx="50" cy="50" r="38" 
               fill="none" 
-              stroke="#3b82f6" 
-              stroke-width="12" 
+              stroke="#2B5B84" 
+              stroke-width="11" 
               :stroke-dasharray="`${statusPercent.approved * 2.38} 238`"
               stroke-dashoffset="0"
-              class="transition-all duration-700 ease-[var(--spring-ease)]"
+              class="transition-all duration-500"
             />
             <!-- Returned Arc -->
             <circle 
               cx="50" cy="50" r="38" 
               fill="none" 
-              stroke="#10b981" 
-              stroke-width="12" 
+              stroke="#1E6B52" 
+              stroke-width="11" 
               :stroke-dasharray="`${statusPercent.returned * 2.38} 238`"
               :stroke-dashoffset="`-${statusPercent.approved * 2.38}`"
-              class="transition-all duration-700 ease-[var(--spring-ease)]"
+              class="transition-all duration-500"
             />
             <!-- Pending Arc -->
             <circle 
               cx="50" cy="50" r="38" 
               fill="none" 
-              stroke="#f59e0b" 
-              stroke-width="12" 
+              stroke="#B4832E" 
+              stroke-width="11" 
               :stroke-dasharray="`${statusPercent.pending * 2.38} 238`"
               :stroke-dashoffset="`-${(statusPercent.approved + statusPercent.returned) * 2.38}`"
-              class="transition-all duration-700 ease-[var(--spring-ease)]"
+              class="transition-all duration-500"
             />
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span class="text-[1.4rem] font-extrabold leading-none">{{ totalCount }}</span>
-            <span class="text-[0.7rem] text-[var(--text-muted)] uppercase">Total</span>
+            <span class="font-serif-classic text-[1.4rem] font-bold leading-none tabular-nums">{{ totalCount }}</span>
+            <span class="text-[0.65rem] text-[var(--text-muted)] uppercase tracking-wider mt-0.5">Total</span>
           </div>
         </div>
 
-        <div class="flex flex-col gap-2 flex-1">
-          <div class="flex items-center gap-2 text-[0.85rem]">
-            <span class="w-[9px] h-[9px] rounded-full inline-block bg-blue-500"></span>
+        <div class="flex flex-col gap-2.5 flex-1">
+          <div class="flex items-center gap-2 text-[0.84rem]">
+            <span class="w-2 h-2 rounded-full inline-block bg-[var(--info)]"></span>
             <span class="text-[var(--text-secondary)] flex-1">Approved</span>
-            <span class="font-bold text-[var(--text-primary)]">{{ stats?.active_borrowings || 0 }}</span>
+            <span class="font-semibold text-[var(--text-primary)] tabular-nums">{{ stats?.active_borrowings || 0 }}</span>
           </div>
 
-          <div class="flex items-center gap-2 text-[0.85rem]">
-            <span class="w-[9px] h-[9px] rounded-full inline-block bg-amber-500"></span>
+          <div class="flex items-center gap-2 text-[0.84rem]">
+            <span class="w-2 h-2 rounded-full inline-block bg-[var(--warning)]"></span>
             <span class="text-[var(--text-secondary)] flex-1">Pending</span>
-            <span class="font-bold text-[var(--text-primary)]">{{ stats?.pending_requests || 0 }}</span>
+            <span class="font-semibold text-[var(--text-primary)] tabular-nums">{{ stats?.pending_requests || 0 }}</span>
           </div>
 
-          <div class="flex items-center gap-2 text-[0.85rem]">
-            <span class="w-[9px] h-[9px] rounded-full inline-block bg-emerald-500"></span>
+          <div class="flex items-center gap-2 text-[0.84rem]">
+            <span class="w-2 h-2 rounded-full inline-block bg-[var(--success)]"></span>
             <span class="text-[var(--text-secondary)] flex-1">Returned</span>
-            <span class="font-bold text-[var(--text-primary)]">{{ returnedCount }}</span>
+            <span class="font-semibold text-[var(--text-primary)] tabular-nums">{{ returnedCount }}</span>
           </div>
 
-          <div class="flex items-center gap-2 text-[0.85rem]">
-            <span class="w-[9px] h-[9px] rounded-full inline-block bg-rose-500"></span>
+          <div class="flex items-center gap-2 text-[0.84rem]">
+            <span class="w-2 h-2 rounded-full inline-block bg-[var(--danger)]"></span>
             <span class="text-[var(--text-secondary)] flex-1">Overdue</span>
-            <span class="font-bold text-[var(--text-primary)]">{{ stats?.overdue_count || 0 }}</span>
+            <span class="font-semibold text-[var(--text-primary)] tabular-nums">{{ stats?.overdue_count || 0 }}</span>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Unified Single Live & Periodic Library Analytics Card -->
-    <div class="p-6 flex flex-col bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] col-span-full mt-4">
+    <div class="p-6 flex flex-col bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-subtle)] col-span-full mt-2">
       <div class="flex justify-between items-start mb-5 flex-wrap gap-3">
         <div>
-          <h3 class="flex items-center gap-2 text-[1.1rem] font-bold">
-            <Activity :size="18" class="text-indigo-500" /> Library Analytics
+          <h3 class="font-serif-classic flex items-center gap-2 text-[1.1rem] font-bold text-[var(--text-primary)]">
+            <Activity :size="17" class="text-[var(--accent-primary)]" /> Library Analytics
           </h3>
-          <p class="text-[0.8rem] text-[var(--text-muted)]">Official activity reports for {{ currentPeriodName }}</p>
+          <p class="text-[0.78rem] text-[var(--text-muted)]">Official activity reports for {{ currentPeriodName }}</p>
         </div>
 
-        <div class="flex items-center gap-[0.4rem] flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap">
           <!-- All / Today / Custom Toggle -->
-          <div class="flex items-center bg-slate-50 dark:bg-slate-800/50 rounded-xl p-1 border border-slate-200/50 dark:border-slate-700/50 shadow-sm mr-2">
-            <button @click="dateMode = 'all'" :class="dateMode === 'all' ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md shadow-indigo-500/20' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'" class="px-4 py-1.5 rounded-lg text-[0.8rem] font-bold transition-all duration-300 ease-out min-w-[60px]">All Time</button>
-            <button @click="dateMode = 'today'" :class="dateMode === 'today' ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md shadow-indigo-500/20' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'" class="px-4 py-1.5 rounded-lg text-[0.8rem] font-bold transition-all duration-300 ease-out min-w-[60px]">Today</button>
-            <button @click="dateMode = 'custom'" :class="dateMode === 'custom' ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md shadow-indigo-500/20' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'" class="px-4 py-1.5 rounded-lg text-[0.8rem] font-bold transition-all duration-300 ease-out min-w-[60px]">Custom</button>
+          <div class="flex items-center bg-[var(--bg-secondary)] rounded-[var(--radius-md)] p-0.5 border border-[var(--border-color)] mr-1">
+            <button @click="dateMode = 'all'" :class="dateMode === 'all' ? 'classic-btn-primary' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-transparent'" class="px-3.5 py-1 rounded-[var(--radius-sm)] text-[0.78rem] font-medium transition-colors min-w-[60px] cursor-pointer">All Time</button>
+            <button @click="dateMode = 'today'" :class="dateMode === 'today' ? 'classic-btn-primary' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-transparent'" class="px-3.5 py-1 rounded-[var(--radius-sm)] text-[0.78rem] font-medium transition-colors min-w-[60px] cursor-pointer">Today</button>
+            <button @click="dateMode = 'custom'" :class="dateMode === 'custom' ? 'classic-btn-primary' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-transparent'" class="px-3.5 py-1 rounded-[var(--radius-sm)] text-[0.78rem] font-medium transition-colors min-w-[60px] cursor-pointer">Custom</button>
           </div>
 
           <!-- Year Dropdown -->
-          <div class="relative bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-[var(--border-color)]/50 shadow-sm transition-all duration-300 flex items-center h-[34px]" :class="dateMode !== 'custom' ? 'opacity-40 pointer-events-none' : 'hover:border-indigo-300 dark:hover:border-indigo-500/50'">
-            <div class="pl-3 pr-1 text-indigo-500 flex items-center justify-center">
-              <Calendar :size="14" stroke-width="2.5" />
+          <div class="relative bg-[var(--bg-input)] rounded-[var(--radius-md)] border border-[var(--border-color)] flex items-center h-[32px]" :class="dateMode !== 'custom' ? 'opacity-40 pointer-events-none' : ''">
+            <div class="pl-2.5 pr-1 text-[var(--text-muted)] flex items-center justify-center">
+              <Calendar :size="13" />
             </div>
-            <select v-model="selectedYear" class="appearance-none bg-transparent py-1 pr-7 pl-1 text-[0.8rem] font-bold text-[var(--text-primary)] cursor-pointer outline-none h-full" :disabled="dateMode !== 'custom'">
+            <select v-model="selectedYear" class="appearance-none bg-transparent py-1 pr-7 pl-1 text-[0.78rem] font-medium text-[var(--text-primary)] cursor-pointer outline-none h-full border-none" :disabled="dateMode !== 'custom'">
               <option value="all">Select Year</option>
               <option v-for="year in availableYears" :key="year" :value="year">{{ year }}</option>
             </select>
             <div class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--text-muted)]">
-              <ChevronDown :size="14" />
+              <ChevronDown :size="13" />
             </div>
           </div>
 
           <!-- Month Dropdown -->
-          <div class="relative bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-[var(--border-color)]/50 shadow-sm transition-all duration-300 flex items-center h-[34px]" :class="(dateMode !== 'custom' || selectedYear === 'all') ? 'opacity-40 pointer-events-none' : 'hover:border-indigo-300 dark:hover:border-indigo-500/50'">
-            <select v-model="selectedMonth" class="appearance-none bg-transparent py-1 pl-3 pr-7 text-[0.8rem] font-bold text-[var(--text-primary)] cursor-pointer outline-none h-full min-w-[100px]" :disabled="dateMode !== 'custom' || selectedYear === 'all'">
+          <div class="relative bg-[var(--bg-input)] rounded-[var(--radius-md)] border border-[var(--border-color)] flex items-center h-[32px]" :class="(dateMode !== 'custom' || selectedYear === 'all') ? 'opacity-40 pointer-events-none' : ''">
+            <select v-model="selectedMonth" class="appearance-none bg-transparent py-1 pl-3 pr-7 text-[0.78rem] font-medium text-[var(--text-primary)] cursor-pointer outline-none h-full min-w-[100px] border-none" :disabled="dateMode !== 'custom' || selectedYear === 'all'">
               <option value="all">All Months</option>
               <option v-for="month in availableMonths" :key="month.value" :value="month.value">{{ month.label }}</option>
             </select>
             <div class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--text-muted)]">
-              <ChevronDown :size="14" />
+              <ChevronDown :size="13" />
             </div>
           </div>
         </div>
@@ -209,7 +211,7 @@
                     <div class="text-[0.88rem] font-bold">{{ r.name_khmer || r.name }}</div>
                     <div class="text-[0.75rem] text-[var(--text-muted)] font-mono">{{ r.student_id || r.email }}</div>
                   </div>
-                  <div class="bg-indigo-500/12 text-[var(--accent-primary)] px-[0.65rem] py-[0.25rem] rounded-full text-[0.78rem] font-bold">
+                  <div class="bg-[var(--accent-primary)]/12 text-[var(--accent-primary)] px-[0.65rem] py-[0.25rem] rounded-full text-[0.78rem] font-bold">
                     📖 <strong>{{ r.read_sessions }}</strong> Activity
                   </div>
                 </div>
@@ -232,7 +234,7 @@
                     <div class="text-[0.88rem] font-bold">{{ b.title }}</div>
                     <div class="text-[0.75rem] text-[var(--text-muted)]">{{ b.category_name || 'General' }}</div>
                   </div>
-                  <div class="bg-indigo-500/12 text-[var(--accent-primary)] px-[0.65rem] py-[0.25rem] rounded-full text-[0.78rem] font-bold">
+                  <div class="bg-[var(--accent-primary)]/12 text-[var(--accent-primary)] px-[0.65rem] py-[0.25rem] rounded-full text-[0.78rem] font-bold">
                     👁️ <strong>{{ b.period_reads }}</strong> Activity
                   </div>
                 </div>

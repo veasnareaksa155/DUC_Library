@@ -879,4 +879,378 @@ router.post('/2fa/verify-login', async (req, res) => {
   }
 });
 
+// ==========================================
+// GOOGLE ACCOUNT LINKING & DIRECT LOGIN
+// ==========================================
+
+function getConfiguredGoogleClientId() {
+  const val = process.env.GOOGLE_CLIENT_ID;
+  if (!val) return '';
+  if (val.endsWith('.json')) {
+    try {
+      const path = require('path');
+      const fs = require('fs');
+      const jsonPath = path.isAbsolute(val) ? val : path.join(__dirname, '..', val);
+      if (fs.existsSync(jsonPath)) {
+        const parsed = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+        return parsed.web?.client_id || parsed.installed?.client_id || '';
+      }
+    } catch (e) {
+      return '';
+    }
+  }
+  return val;
+}
+
+async function verifyGoogleAccessToken(accessToken) {
+  if (!accessToken || typeof accessToken !== 'string') {
+    throw new Error('Google access token is required.');
+  }
+
+  // Verify token audience if GOOGLE_CLIENT_ID is configured
+  const configuredClientId = getConfiguredGoogleClientId();
+  if (configuredClientId) {
+    const infoRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`);
+    if (!infoRes.ok) {
+      throw new Error('Invalid or expired Google token.');
+    }
+    const info = await infoRes.json();
+    const audience = info.aud || info.azp;
+    if (audience && audience !== configuredClientId) {
+      throw new Error('Google token was not issued for this application.');
+    }
+  }
+
+  const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+    headers: { Authorization: `Bearer ${accessToken}` }
+  });
+
+  if (!userInfoRes.ok) {
+    throw new Error('Failed to verify Google account.');
+  }
+
+  const profile = await userInfoRes.json();
+  if (!profile.sub || !profile.email) {
+    throw new Error('Incomplete Google profile information.');
+  }
+
+  return {
+    sub: String(profile.sub),
+    email: String(profile.email),
+    name: profile.name || profile.email,
+    picture: profile.picture || ''
+  };
+}
+
+async function resolveUserDocById(userId) {
+  const targetId = String(userId).trim().toLowerCase();
+  const { fetchStudentsFromSheet } = require('../googleSheets');
+  const LIVE_STUDENTS = await fetchStudentsFromSheet(process.env.SPREADSHEET_ID || '1YWZoN8THhaxO7H734gRxa7ahGsJoNHWcvyeR-QSa3LU') || [];
+
+  const matchSample = LIVE_STUDENTS.find(s => s.studentId && s.studentId.toLowerCase() === targetId);
+  if (matchSample) {
+    const localPhotos = await ORM.find('ProfilePhotos', p => p.student_id === matchSample.studentId);
+    let finalPhoto = matchSample.profilePhoto || '';
+    if (localPhotos.length > 0 && localPhotos[0].photo_url) {
+      finalPhoto = localPhotos[0].photo_url;
+    }
+    return {
+      id: matchSample.studentId,
+      name: matchSample.latinName,
+      email: `${matchSample.studentId.toLowerCase()}@duc.com`,
+      role: 'user',
+      student_id: matchSample.studentId,
+      name_khmer: matchSample.khmerName,
+      gender: matchSample.gender || '',
+      dob: matchSample.dateOfBirth || '',
+      pob: matchSample.province || '',
+      high_school: matchSample.highSchool || '',
+      telegram: matchSample.telegram || '',
+      guardian_phone: matchSample.guardianPhone || '',
+      major: matchSample.major || '',
+      degree_level: matchSample.degreeLevel || '',
+      class_code: matchSample.classCode || '',
+      status: matchSample.academicStatus || 'Active Student',
+      academic_year: matchSample.academicYear || '',
+      generation: matchSample.generation || '',
+      bac2_grade: matchSample.grade || '',
+      phone: matchSample.phone || '',
+      profile_photo: finalPhoto,
+      created_at: new Date().toISOString()
+    };
+  }
+
+  const localUsers = await ORM.getAll('Users') || [];
+  const localUser = localUsers.find(u =>
+    (u.student_id && u.student_id.toLowerCase() === targetId) ||
+    (u.id && String(u.id).toLowerCase() === targetId)
+  );
+  if (localUser) {
+    const localPhotos = await ORM.find('ProfilePhotos', p => p.student_id === localUser.student_id);
+    let finalPhoto = localUser.profile_photo || '';
+    if (localPhotos.length > 0 && localPhotos[0].photo_url) {
+      finalPhoto = localPhotos[0].photo_url;
+    }
+    return {
+      id: localUser.student_id || localUser.id,
+      name: localUser.name_latin || localUser.name,
+      email: localUser.email || `${(localUser.student_id || localUser.id).toLowerCase()}@duc.com`,
+      role: localUser.role || 'user',
+      student_id: localUser.student_id || localUser.id,
+      name_khmer: localUser.name_khmer || '',
+      gender: localUser.gender || '',
+      dob: localUser.date_of_birth || '',
+      pob: localUser.province || '',
+      high_school: localUser.high_school || '',
+      telegram: localUser.telegram || '',
+      guardian_phone: localUser.guardian_phone || '',
+      major: localUser.major || '',
+      degree_level: localUser.degree_level || '',
+      class_code: localUser.class_code || '',
+      status: localUser.academic_status || 'Active Student',
+      academic_year: localUser.academic_year || '',
+      generation: localUser.generation || '',
+      bac2_grade: localUser.grade || '',
+      phone: localUser.phone || '',
+      profile_photo: finalPhoto,
+      created_at: localUser.created_at || new Date().toISOString()
+    };
+  }
+
+  const admins = await ORM.getAll('Admins') || [];
+  const adminMatch = admins.find(a => String(a.id).toLowerCase() === targetId);
+  if (adminMatch) {
+    return {
+      id: adminMatch.id,
+      email: adminMatch.email,
+      role: 'admin',
+      name: adminMatch.name,
+      profile_photo: adminMatch.profile_photo || ''
+    };
+  }
+
+  return null;
+}
+
+async function createUserSessionAndToken(req, userDoc, clientHintModel, alertTitle = 'Security Alert: New Login') {
+  const sessionId = crypto.randomUUID();
+  const parser = new UAParser(req.headers['user-agent']);
+  const browser = parser.getBrowser();
+  const os = parser.getOS();
+  const device = parser.getDevice();
+  const deviceType = device.type || (os.name === 'iOS' || os.name === 'Android' ? 'mobile' : 'desktop');
+
+  let deviceName = 'Unknown Device';
+  if (clientHintModel) {
+    deviceName = device.vendor ? `${device.vendor} ${clientHintModel}` : clientHintModel;
+  } else if (device.vendor && device.model && device.model !== 'K') {
+    deviceName = `${device.vendor} ${device.model}`;
+  } else if (device.vendor) {
+    deviceName = device.vendor;
+  } else if (device.model && device.model !== 'K') {
+    deviceName = device.model;
+  } else if (deviceType === 'desktop') {
+    deviceName = 'Desktop Computer';
+  } else if (deviceType === 'mobile') {
+    deviceName = 'Mobile Device';
+  }
+
+  let ip = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'Unknown IP';
+  if (ip.includes(',')) ip = ip.split(',')[0].trim();
+
+  let location = 'Unknown Location';
+  if (ip === '::1' || ip === '127.0.0.1') {
+    ip = 'Localhost (::1)';
+    location = 'Local Network';
+  } else {
+    const geo = geoip.lookup(ip);
+    if (geo) {
+      if (geo.city && geo.country) {
+        try {
+          const countryName = new Intl.DisplayNames(['en'], { type: 'region' }).of(geo.country);
+          location = `${geo.city}, ${countryName}`;
+        } catch (e) {
+          location = `${geo.city}, ${geo.country}`;
+        }
+      } else if (geo.city) {
+        location = geo.city;
+      } else if (geo.country) {
+        try {
+          location = new Intl.DisplayNames(['en'], { type: 'region' }).of(geo.country);
+        } catch (e) {
+          location = geo.country;
+        }
+      }
+    }
+  }
+
+  await ORM.insert('UserSessions', {
+    id: sessionId,
+    user_id: userDoc.id,
+    device_type: deviceType,
+    os: os.name ? `${os.name} ${os.version || ''}`.trim() : 'Unknown OS',
+    browser: browser.name ? `${browser.name} ${browser.version || ''}`.trim() : 'Unknown Browser',
+    ip_address: ip,
+    status: 'active',
+    created_at: new Date().toISOString(),
+    last_active: new Date().toISOString(),
+    device_name: deviceName,
+    location: location
+  });
+
+  sse.emitToUser(userDoc.id, 'new_login_session', {
+    session_id: sessionId,
+    device_name: deviceName,
+    location: location,
+    ip: ip
+  });
+
+  await ORM.insert('Notifications', {
+    id: Date.now().toString(),
+    user_id: userDoc.id,
+    title: alertTitle,
+    message: `A new login was detected on your account from ${deviceName} in ${location}. If this wasn't you, please secure your account immediately.`,
+    type: 'warning',
+    is_read: 'false',
+    created_at: new Date().toISOString()
+  });
+
+  const tokenPayload = {
+    id: userDoc.id,
+    email: userDoc.email,
+    role: userDoc.role,
+    name: userDoc.name,
+    student_id: userDoc.student_id,
+    session_id: sessionId
+  };
+
+  return jwt.sign(tokenPayload, JWT_SECRET, { expiresIn: '7d' });
+}
+
+// Get current user's Google link status
+router.get('/google/status', authenticateToken, async (req, res) => {
+  try {
+    const links = await ORM.find('UserGoogleLinks', l => l.user_id === String(req.user.id));
+    if (links.length === 0) {
+      return res.json({ connected: false, google_email: '', google_name: '', google_picture: '', connected_at: '' });
+    }
+    const link = links[0];
+    res.json({
+      connected: true,
+      google_email: link.google_email || '',
+      google_name: link.google_name || '',
+      google_picture: link.google_picture || '',
+      connected_at: link.connected_at || ''
+    });
+  } catch (error) {
+    console.error('Google status error:', error);
+    res.status(500).json({ message: 'Failed to check Google connection status' });
+  }
+});
+
+// Connect Google account to current logged-in user
+router.post('/google/connect', authenticateToken, async (req, res) => {
+  try {
+    const { accessToken } = req.body;
+    const googleProfile = await verifyGoogleAccessToken(accessToken);
+
+    // Ensure this Google account is not already connected to another user
+    const existingByGoogle = await ORM.find('UserGoogleLinks', l => l.google_sub === googleProfile.sub);
+    if (existingByGoogle.length > 0 && existingByGoogle[0].user_id !== String(req.user.id)) {
+      return res.status(400).json({ message: 'This Google account is already connected to another library account.' });
+    }
+
+    const now = new Date().toISOString();
+    const existingByUser = await ORM.find('UserGoogleLinks', l => l.user_id === String(req.user.id));
+
+    if (existingByUser.length > 0) {
+      await ORM.update('UserGoogleLinks', existingByUser[0].id, {
+        google_sub: googleProfile.sub,
+        google_email: googleProfile.email,
+        google_name: googleProfile.name,
+        google_picture: googleProfile.picture,
+        connected_at: now
+      });
+    } else {
+      await ORM.insert('UserGoogleLinks', {
+        id: crypto.randomUUID(),
+        user_id: String(req.user.id),
+        google_sub: googleProfile.sub,
+        google_email: googleProfile.email,
+        google_name: googleProfile.name,
+        google_picture: googleProfile.picture,
+        connected_at: now
+      });
+    }
+
+    res.json({
+      message: 'Google account connected successfully',
+      connected: true,
+      google_email: googleProfile.email,
+      google_name: googleProfile.name,
+      google_picture: googleProfile.picture,
+      connected_at: now
+    });
+  } catch (error) {
+    console.error('Google connect error:', error);
+    res.status(400).json({ message: error.message || 'Failed to connect Google account' });
+  }
+});
+
+// Disconnect Google account from current logged-in user
+router.delete('/google/disconnect', authenticateToken, async (req, res) => {
+  try {
+    const existing = await ORM.find('UserGoogleLinks', l => l.user_id === String(req.user.id));
+    for (const link of existing) {
+      await ORM.remove('UserGoogleLinks', link.id);
+    }
+    res.json({ message: 'Google account disconnected', connected: false });
+  } catch (error) {
+    console.error('Google disconnect error:', error);
+    res.status(500).json({ message: 'Failed to disconnect Google account' });
+  }
+});
+
+// Direct login with connected Google account
+router.post('/google/login', async (req, res) => {
+  try {
+    const { accessToken, deviceModel: clientHintModel } = req.body;
+    const googleProfile = await verifyGoogleAccessToken(accessToken);
+
+    const links = await ORM.find('UserGoogleLinks', l => l.google_sub === googleProfile.sub);
+    if (links.length === 0) {
+      return res.status(401).json({
+        message: 'This Google account is not connected to any library account. Please sign in with your Student ID and connect Google in Settings → Security first.'
+      });
+    }
+
+    const userDoc = await resolveUserDocById(links[0].user_id);
+    if (!userDoc) {
+      return res.status(401).json({ message: 'Linked user account could not be found.' });
+    }
+
+    // Check 2FA
+    const user2fa = await ORM.find('User2FA', t => t.user_id === String(userDoc.id));
+    if (user2fa.length > 0 && String(user2fa[0].is_enabled).toLowerCase() === 'true') {
+      const tempToken = jwt.sign(
+        { id: userDoc.id, role: userDoc.role, name: userDoc.name, email: userDoc.email, student_id: userDoc.student_id, profile_photo: userDoc.profile_photo, is_2fa_temp: true },
+        JWT_SECRET,
+        { expiresIn: '5m' }
+      );
+      return res.json({ message: '2FA Required', require2FA: true, tempToken });
+    }
+
+    const token = await createUserSessionAndToken(req, userDoc, clientHintModel, 'Security Alert: New Login (Google)');
+
+    res.json({
+      message: 'Login successful',
+      token,
+      user: userDoc
+    });
+  } catch (error) {
+    console.error('Google login error:', error);
+    res.status(401).json({ message: error.message || 'Google login failed' });
+  }
+});
+
 module.exports = router;

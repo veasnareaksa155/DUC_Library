@@ -1,15 +1,15 @@
-<template>
-<main class="flex-1 py-6 px-8 pb-16 w-[calc(100%-280px)] max-w-none">
+﻿<template>
+<main class="flex-1 py-6 px-8 pb-16 flex-1 min-w-0 max-w-none">
       <header class="flex justify-between items-end mb-8">
         <div>
           <h1 class="text-[2.2rem] font-extrabold text-[var(--text-primary)]">{{ localeStore.t('booksManagement') }}</h1>
           <p class="text-[var(--text-secondary)]">{{ localeStore.t('booksManagementDesc') }}</p>
         </div>
         <div class="flex items-center gap-2">
-          <button @click="openBookSyncModal" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-gray-100 dark:bg-gray-800/50 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-800 hover:border-indigo-400 dark:hover:border-indigo-500 hover:-translate-y-px px-5 py-2.5 text-sm mr-2">
+          <button @click="openBookSyncModal" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-gray-100 dark:bg-gray-800/50 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-800 hover:border-[var(--border-color)] dark:hover:border-[var(--border-color)] hover:-translate-y-px px-5 py-2.5 text-sm mr-2">
             <FileSpreadsheet :size="18" /> {{ localeStore.t('syncBooks') }}
           </button>
-          <button @click="openAddModal" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 hover:-translate-y-px hover:shadow-md px-5 py-2.5 text-sm">
+          <button @click="openAddModal" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-[var(--accent-primary)] text-white shadow-sm hover:bg-[var(--accent-primary)] hover:-translate-y-px hover:shadow-md px-5 py-2.5 text-sm">
             <Plus :size="18" /> {{ localeStore.t('addNewBook') }}
           </button>
         </div>
@@ -24,7 +24,7 @@
               v-model="booksStore.searchQuery" 
               @input="booksStore.fetchBooks()" 
               type="text" 
-              class="w-full pl-10 bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium shadow-sm placeholder:text-[var(--text-muted)]"
+              class="w-full pl-10 bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md py-2 focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold-soft)] focus:border-[var(--border-color)] transition-all font-medium shadow-sm placeholder:text-[var(--text-muted)]"
               :placeholder="localeStore.t('searchBooksPlaceholder')" 
             />
           </div>
@@ -33,7 +33,7 @@
             <Library :size="18" class="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
             <select 
               v-model="booksStore.selectedCategory"
-              class="w-full appearance-none pl-10 pr-10 py-2 bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium cursor-pointer shadow-sm"
+              class="w-full appearance-none pl-10 pr-10 py-2 bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold-soft)] focus:border-[var(--border-color)] transition-all font-medium cursor-pointer shadow-sm"
             >
               <option value="all" class="bg-[var(--bg-card)] font-medium">{{ localeStore.t('allCategories') }}</option>
               <option v-for="cat in booksStore.hierarchicalCategories" :key="cat.id" :value="cat.id" class="bg-[var(--bg-card)] font-medium">
@@ -48,7 +48,7 @@
             <BookOpen :size="18" class="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
             <select 
               v-model="booksStore.bookFormat"
-              class="w-full appearance-none pl-10 pr-10 py-2 bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium cursor-pointer shadow-sm"
+              class="w-full appearance-none pl-10 pr-10 py-2 bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold-soft)] focus:border-[var(--border-color)] transition-all font-medium cursor-pointer shadow-sm"
             >
               <option value="all" class="bg-[var(--bg-card)] font-medium">{{ localeStore.currentLang === 'km' ? 'សៀវភៅទាំងអស់' : 'All Formats' }}</option>
               <option value="physical" class="bg-[var(--bg-card)] font-medium">{{ localeStore.currentLang === 'km' ? 'សៀវភៅពិត' : 'Physical Books' }}</option>
@@ -108,12 +108,12 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--border-color)]">
-              <tr v-for="book in paginatedBooks" :key="book.id" class="group hover:bg-indigo-500/[0.03] dark:hover:bg-indigo-500/[0.05] transition-colors duration-200">
+              <tr v-for="book in paginatedBooks" :key="book.id" class="group hover:bg-[var(--accent-primary)]/[0.03] dark:hover:bg-[var(--accent-primary)]/[0.05] transition-colors duration-200">
                 <td class="px-6 py-4">
                   <div class="flex items-center gap-4">
                     <img :src="book.cover_url || fallbackCover" class="w-[50px] h-[72px] object-cover rounded-md border border-[var(--border-color)] transition-opacity duration-300" />
                     <div class="flex flex-col">
-                      <span class="font-extrabold text-[0.98rem] text-[var(--text-primary)] group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors line-clamp-1 max-w-[280px]" :title="book.title">{{ book.title }}</span>
+                      <span class="font-extrabold text-[0.98rem] text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] dark:group-hover:text-[var(--accent-primary)] transition-colors line-clamp-1 max-w-[280px]" :title="book.title">{{ book.title }}</span>
                       <span class="text-[0.78rem] text-[var(--text-muted)] font-medium mt-0.5 truncate max-w-[280px]">{{ book.publisher || 'Unknown Publisher' }} ({{ book.publish_year || 'N/A' }})</span>
                     </div>
                   </div>
@@ -150,7 +150,7 @@
                       <Loader2 v-if="loadingFeatureId === book.id" :size="16" class="animate-spin text-amber-500" />
                       <Star v-else :size="16" :fill="book.is_featured ? 'currentColor' : 'none'" :stroke-width="2" />
                     </button>
-                    <button @click="openEditModal(book)" class="p-2 rounded-md bg-transparent text-[var(--text-muted)] hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors" title="Edit Book">
+                    <button @click="openEditModal(book)" class="p-2 rounded-md bg-transparent text-[var(--text-muted)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-secondary)] dark:hover:bg-[var(--accent-primary)]/10 transition-colors" title="Edit Book">
                       <Pencil :size="16" stroke-width="2" />
                     </button>
                     <button @click="confirmDelete(book)" class="p-2 rounded-md bg-transparent text-[var(--text-muted)] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors" title="Delete Book">
@@ -165,13 +165,13 @@
                 <td colspan="6" class="px-6 py-20 text-center bg-gray-500/5">
                   <div class="flex flex-col items-center justify-center text-[var(--text-muted)] gap-4">
                     <div class="w-20 h-20 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-center shadow-sm">
-                      <Search :size="36" class="opacity-50 text-indigo-400" />
+                      <Search :size="36" class="opacity-50 text-[var(--accent-primary)]" />
                     </div>
                     <div class="flex flex-col gap-1">
                       <p class="font-extrabold text-[1.1rem] text-[var(--text-primary)]">{{ localeStore.t('noBooksFound') }}</p>
                       <p class="text-[0.88rem] max-w-sm mx-auto leading-relaxed">{{ localeStore.t('noBooksFoundDesc') || 'We couldn\'t find any books matching "'+booksStore.searchQuery+'" or the selected category filter. Try adjusting your search criteria.' }}</p>
                     </div>
-                    <button @click="booksStore.searchQuery = ''; booksStore.selectedCategory = 'all'" class="mt-2 text-indigo-500 text-[0.85rem] font-bold hover:underline">{{ localeStore.t('clearFilters') }}</button>
+                    <button @click="booksStore.searchQuery = ''; booksStore.selectedCategory = 'all'" class="mt-2 text-[var(--accent-primary)] text-[0.85rem] font-bold hover:underline">{{ localeStore.t('clearFilters') }}</button>
                   </div>
                 </td>
               </tr>
@@ -236,18 +236,18 @@
                 <div class="grid grid-cols-2 gap-x-6 gap-y-4">
                   <div class="col-span-2 group">
                     <label class="block text-[0.8rem] font-semibold text-[var(--text-secondary)] mb-1.5 transition-colors">{{ localeStore.t('bookTitleReq') }}</label>
-                    <input v-model="form.title" type="text" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-medium" required placeholder="e.g. Clean Code" />
+                    <input v-model="form.title" type="text" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-[var(--border-color)] focus:ring-2 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-medium" required placeholder="e.g. Clean Code" />
                   </div>
 
                   <div class="group">
                     <label class="block text-[0.8rem] font-semibold text-[var(--text-secondary)] mb-1.5 transition-colors">{{ localeStore.t('authorReq') }}</label>
-                    <input v-model="form.author" type="text" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-medium" required placeholder="e.g. Robert C. Martin" />
+                    <input v-model="form.author" type="text" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-[var(--border-color)] focus:ring-2 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-medium" required placeholder="e.g. Robert C. Martin" />
                   </div>
 
                   <div class="group">
                     <label class="block text-[0.8rem] font-semibold text-[var(--text-secondary)] mb-1.5 transition-colors">{{ localeStore.t('categoryReq') }}</label>
                     <div class="relative">
-                      <select v-model="form.category_id" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm appearance-none font-medium" required>
+                      <select v-model="form.category_id" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-[var(--border-color)] focus:ring-2 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm appearance-none font-medium" required>
                         <option v-for="cat in booksStore.hierarchicalCategories" :key="cat.id" :value="cat.id" class="bg-[var(--bg-primary)]">
                           {{ (localeStore.currentLang === 'km' && cat.displayNameKm) ? cat.displayNameKm : cat.displayName }}
                         </option>
@@ -269,7 +269,7 @@
                 <div class="grid grid-cols-2 gap-x-6 gap-y-4">
                   <div class="group">
                     <label class="block text-[0.8rem] font-semibold text-[var(--text-secondary)] mb-1.5 transition-colors">{{ localeStore.t('isbnNumber') }}</label>
-                    <input v-model="form.isbn" type="text" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-mono text-[0.9rem]" placeholder="978-..." />
+                    <input v-model="form.isbn" type="text" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-[var(--border-color)] focus:ring-2 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-mono text-[0.9rem]" placeholder="978-..." />
                   </div>
 
                   <div class="group">
@@ -277,7 +277,7 @@
                     <input 
                       v-model.number="form.copies_total" 
                       type="number" 
-                      class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm font-mono text-[0.9rem]" 
+                      class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-[var(--border-color)] focus:ring-2 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm font-mono text-[0.9rem]" 
                       min="0" 
                       required 
                     />
@@ -285,12 +285,12 @@
 
                   <div class="group">
                     <label class="block text-[0.8rem] font-semibold text-[var(--text-secondary)] mb-1.5 transition-colors">{{ localeStore.t('publisher') }}</label>
-                    <input v-model="form.publisher" type="text" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-medium" placeholder="Publisher name" />
+                    <input v-model="form.publisher" type="text" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-[var(--border-color)] focus:ring-2 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-medium" placeholder="Publisher name" />
                   </div>
 
                   <div class="group">
                     <label class="block text-[0.8rem] font-semibold text-[var(--text-secondary)] mb-1.5 transition-colors">{{ localeStore.t('publishYear') }}</label>
-                    <input v-model.number="form.publish_year" type="number" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-mono text-[0.9rem]" placeholder="2024" />
+                    <input v-model.number="form.publish_year" type="number" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-[var(--border-color)] focus:ring-2 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-mono text-[0.9rem]" placeholder="2024" />
                   </div>
                 </div>
               </div>
@@ -315,8 +315,8 @@
                           :readonly="form.cover_url ? form.cover_url.startsWith('data:image/') : false"
                           type="text" 
                           placeholder="https://..." 
-                          class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md pl-10 pr-3.5 py-2.5 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-mono text-[0.85rem]" 
-                          :class="{'text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-50 dark:bg-indigo-500/10': form.cover_url && form.cover_url.startsWith('data:image/')}"
+                          class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md pl-10 pr-3.5 py-2.5 focus:outline-none focus:border-[var(--border-color)] focus:ring-2 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-mono text-[0.85rem]" 
+                          :class="{'text-[var(--accent-primary)] dark:text-[var(--accent-primary)] font-bold bg-[var(--bg-secondary)] dark:bg-[var(--accent-primary)]/10': form.cover_url && form.cover_url.startsWith('data:image/')}"
                         />
                       </div>
                       <button type="button" @click="triggerImageSelect" class="flex items-center justify-center gap-2 bg-[var(--bg-secondary)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] border border-[var(--border-color)] rounded-md px-5 font-semibold transition-colors shadow-sm whitespace-nowrap cursor-pointer">
@@ -339,8 +339,8 @@
                           :readonly="form.pdf_url ? form.pdf_url.startsWith('data:application/pdf') : false"
                           type="text" 
                           placeholder="https://..." 
-                          class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md pl-10 pr-3.5 py-2.5 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-mono text-[0.85rem]" 
-                          :class="{'text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-50 dark:bg-indigo-500/10': form.pdf_url && form.pdf_url.startsWith('data:application/pdf')}"
+                          class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md pl-10 pr-3.5 py-2.5 focus:outline-none focus:border-[var(--border-color)] focus:ring-2 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-mono text-[0.85rem]" 
+                          :class="{'text-[var(--accent-primary)] dark:text-[var(--accent-primary)] font-bold bg-[var(--bg-secondary)] dark:bg-[var(--accent-primary)]/10': form.pdf_url && form.pdf_url.startsWith('data:application/pdf')}"
                         />
                       </div>
                       <button type="button" @click="triggerPdfSelect" class="flex items-center justify-center gap-2 bg-[var(--bg-secondary)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] border border-[var(--border-color)] rounded-md px-5 font-semibold transition-colors shadow-sm whitespace-nowrap cursor-pointer">
@@ -349,8 +349,8 @@
                       <input type="file" ref="pdfFileInputRef" accept="application/pdf" @change="onPdfFileSelected" style="display: none" />
                     </div>
                     
-                    <div v-if="form.pdf_url" class="mt-3 p-3 bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 rounded-md flex flex-col gap-2 transition-all">
-                      <div class="inline-flex items-center gap-2 text-indigo-700 dark:text-indigo-300 text-[0.85rem] font-bold">
+                    <div v-if="form.pdf_url" class="mt-3 p-3 bg-[var(--bg-secondary)] dark:bg-[var(--accent-primary)]/10 border border-[var(--border-color)] dark:border-[var(--border-color)] rounded-md flex flex-col gap-2 transition-all">
+                      <div class="inline-flex items-center gap-2 text-[var(--accent-primary)] dark:text-[var(--accent-primary)] text-[0.85rem] font-bold">
                         <CheckCircle :size="16" stroke-width="2" /> PDF Document Attached
                       </div>
                       <div v-if="form.digital_content" class="inline-flex items-center gap-2 text-[var(--text-secondary)] text-[0.75rem] font-medium bg-[var(--bg-card)] border border-[var(--border-color)] self-start px-2 py-1 rounded">
@@ -361,21 +361,21 @@
 
                   <div class="col-span-2 group">
                     <label class="block text-[0.8rem] font-semibold text-[var(--text-secondary)] mb-1.5 transition-colors">{{ localeStore.t('bookDescription') }}</label>
-                    <textarea v-model="form.description" rows="3" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-medium resize-none" placeholder="Brief summary of the book content..."></textarea>
+                    <textarea v-model="form.description" rows="3" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-[var(--border-color)] focus:ring-2 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm placeholder:text-[var(--text-muted)]/50 font-medium resize-none" placeholder="Brief summary of the book content..."></textarea>
                   </div>
 
                   <div class="col-span-2 group">
                     <label class="block text-[0.8rem] font-semibold text-[var(--text-secondary)] mb-1.5 transition-colors">{{ localeStore.t('digitalText') }}</label>
-                    <textarea v-model="form.digital_content" rows="4" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm font-mono text-[0.82rem] placeholder:text-[var(--text-muted)]/50 resize-none custom-scrollbar" placeholder="Chapter 1 content or book excerpt..."></textarea>
+                    <textarea v-model="form.digital_content" rows="4" class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md px-3.5 py-2.5 focus:outline-none focus:border-[var(--border-color)] focus:ring-2 focus:ring-[var(--accent-gold-soft)] transition-all shadow-sm font-mono text-[0.82rem] placeholder:text-[var(--text-muted)]/50 resize-none custom-scrollbar" placeholder="Chapter 1 content or book excerpt..."></textarea>
                   </div>
 
                   <div class="col-span-2 mt-2">
                     <label class="flex items-center gap-3 cursor-pointer group w-fit">
                       <div class="relative flex items-center justify-center">
-                        <input type="checkbox" v-model="form.is_featured" class="peer appearance-none w-4 h-4 border border-[var(--border-color)] rounded-sm flex-shrink-0 checked:bg-indigo-600 checked:border-indigo-600 transition-colors cursor-pointer bg-[var(--bg-primary)]" />
+                        <input type="checkbox" v-model="form.is_featured" class="peer appearance-none w-4 h-4 border border-[var(--border-color)] rounded-sm flex-shrink-0 checked:bg-[var(--accent-primary)] checked:border-[var(--border-color)] transition-colors cursor-pointer bg-[var(--bg-primary)]" />
                         <Check :size="12" stroke-width="3" class="absolute text-white opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity" />
                       </div>
-                      <span class="font-medium text-[var(--text-primary)] text-[0.85rem] transition-colors group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                      <span class="font-medium text-[var(--text-primary)] text-[0.85rem] transition-colors group-hover:text-[var(--accent-primary)] dark:group-hover:text-[var(--accent-primary)]">
                         {{ localeStore.t('featureThisBook') }}
                       </span>
                     </label>
@@ -388,7 +388,7 @@
 
             <footer class="flex justify-end gap-3 px-6 py-4 border-t border-[var(--border-color)] bg-[var(--bg-card)] shrink-0">
               <button type="button" @click="isModalOpen = false" class="px-5 py-2 rounded-md font-medium text-[var(--text-primary)] bg-[var(--bg-secondary)] border border-[var(--border-color)] hover:bg-[var(--bg-card-hover)] transition-colors cursor-pointer">{{ localeStore.t('cancel') }}</button>
-              <button type="submit" class="px-5 py-2 rounded-md font-medium text-white bg-indigo-600 border border-transparent hover:bg-indigo-700 transition-colors flex items-center gap-2 cursor-pointer" :disabled="saving">
+              <button type="submit" class="px-5 py-2 rounded-md font-medium text-white bg-[var(--accent-primary)] border border-transparent hover:bg-[var(--accent-primary)] transition-colors flex items-center gap-2 cursor-pointer" :disabled="saving">
                 <Save :size="16" :class="{ 'animate-pulse': saving }" />
                 {{ saving ? localeStore.t('savingLabel') : localeStore.t('saveBook') }}
               </button>
@@ -431,8 +431,8 @@
           </div>
 
           <footer class="flex justify-end gap-3 mt-6">
-            <button @click="isBookSyncModalOpen = false" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-gray-100 dark:bg-gray-800/50 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-800 hover:border-indigo-400 dark:hover:border-indigo-500 hover:-translate-y-px px-5 py-2.5 text-sm">{{ localeStore.t('cancel') }}</button>
-            <button @click="handleBookSync" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 hover:-translate-y-px hover:shadow-md px-5 py-2.5 text-sm" :disabled="bookSyncing">
+            <button @click="isBookSyncModalOpen = false" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-gray-100 dark:bg-gray-800/50 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-800 hover:border-[var(--border-color)] dark:hover:border-[var(--border-color)] hover:-translate-y-px px-5 py-2.5 text-sm">{{ localeStore.t('cancel') }}</button>
+            <button @click="handleBookSync" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-[var(--accent-primary)] text-white shadow-sm hover:bg-[var(--accent-primary)] hover:-translate-y-px hover:shadow-md px-5 py-2.5 text-sm" :disabled="bookSyncing">
               <RefreshCw :size="16" :class="{ 'animate-spin': bookSyncing }" />
               {{ bookSyncing ? localeStore.t('importing') : localeStore.t('syncNow') }}
             </button>
@@ -455,7 +455,7 @@
           <small class="text-[0.78rem] text-[var(--text-muted)] block mb-5">{{ localeStore.t('deleteBookWarning') }}</small>
 
           <footer class="flex justify-center gap-3 mt-4">
-            <button @click="isDeleteModalOpen = false" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-gray-100 dark:bg-gray-800/50 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-800 hover:border-indigo-400 dark:hover:border-indigo-500 hover:-translate-y-px px-5 py-2.5 text-sm">{{ localeStore.t('cancel') }}</button>
+            <button @click="isDeleteModalOpen = false" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-gray-100 dark:bg-gray-800/50 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-800 hover:border-[var(--border-color)] dark:hover:border-[var(--border-color)] hover:-translate-y-px px-5 py-2.5 text-sm">{{ localeStore.t('cancel') }}</button>
             <button @click="executeDeleteBook" class="bg-gradient-to-br from-red-500 to-red-600 text-white border-none font-bold shadow-[0_4px_15px_rgba(239,68,68,0.35)] transition-all duration-250 ease-[var(--spring-ease)] hover:-translate-y-[2px] hover:shadow-[0_6px_20px_rgba(239,68,68,0.5)] px-4 py-2 rounded-md flex items-center gap-2" :disabled="deleting">
               <Trash2 :size="16" />
               {{ deleting ? localeStore.t('deleting') : localeStore.t('yesDelete') }}

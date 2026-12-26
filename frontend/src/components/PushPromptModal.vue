@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <Transition name="confirm-fade">
     <div v-if="notificationsStore.showPrompt" class="fixed inset-0 z-[999999] flex items-center justify-center p-4">
       <!-- Backdrop -->
@@ -10,7 +10,7 @@
           
           <div class="flex items-start gap-4">
             <!-- Icon -->
-            <div class="shrink-0 flex items-center justify-center w-12 h-12 rounded-full mt-0.5 bg-indigo-500/10 text-indigo-500">
+            <div class="shrink-0 flex items-center justify-center w-12 h-12 rounded-full mt-0.5 bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]">
               <BellRing :size="24" stroke-width="2.5" />
             </div>
 
@@ -26,7 +26,7 @@
             <button @click="dismissPrompt" class="px-4 py-2 rounded-lg font-semibold text-[0.9rem] bg-transparent text-[var(--text-primary)] border border-[var(--border-color)] hover:bg-[var(--bg-card-hover)] transition-colors cursor-pointer">
               Not Now
             </button>
-            <button @click="enablePush" class="px-4 py-2 rounded-lg font-semibold text-[0.9rem] text-white bg-indigo-600 hover:bg-indigo-500 transition-colors cursor-pointer border-none flex items-center gap-2">
+            <button @click="enablePush" class="px-4 py-2 rounded-lg font-semibold text-[0.9rem] text-white bg-[var(--accent-primary)] hover:bg-[var(--accent-primary)] transition-colors cursor-pointer border-none flex items-center gap-2">
               <Bell :size="16" /> Enable
             </button>
           </div>

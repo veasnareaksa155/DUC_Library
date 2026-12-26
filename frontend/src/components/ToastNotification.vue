@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <Transition name="toast-slide">
     <div 
       v-if="toastStore.isVisible" 
@@ -10,7 +10,7 @@
         
         <!-- Minimal Naked Icon -->
         <div class="shrink-0 mt-0.5">
-          <Heart v-if="toastStore.type === 'wishlist-add'" :size="18" class="text-indigo-500 fill-indigo-500" />
+          <Heart v-if="toastStore.type === 'wishlist-add'" :size="18" class="text-[var(--accent-primary)] fill-[var(--accent-primary)]" />
           <HeartOff v-else-if="toastStore.type === 'wishlist-remove'" :size="18" class="text-[var(--text-muted)]" />
           <CheckCircle2 v-else-if="toastStore.type === 'success'" :size="18" class="text-emerald-500" stroke-width="2.5" />
           <AlertCircle v-else-if="toastStore.type === 'error'" :size="18" class="text-red-500" stroke-width="2.5" />

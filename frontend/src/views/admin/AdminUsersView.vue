@@ -1,8 +1,8 @@
-<template>
-  <main class="flex-1 py-6 px-8 pb-16 w-[calc(100%-280px)] max-w-none">
+﻿<template>
+  <main class="flex-1 py-6 px-8 pb-16 flex-1 min-w-0 max-w-none">
       <header class="flex justify-between items-end mb-8">
         <div>
-          <h1 class="text-[2.2rem] font-extrabold">{{ localeStore.t('users') }} <span class="bg-clip-text text-transparent bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500">Directory</span></h1>
+          <h1 class="text-[2.2rem] font-extrabold">{{ localeStore.t('users') }} <span class="bg-clip-text text-transparent bg-gradient-to-br from-[var(--accent-primary)] via-[var(--accent-primary)] to-pink-500">Directory</span></h1>
           <p class="text-[var(--text-secondary)]">View all registered student accounts, sync live data from Google Sheet, or manage roles.</p>
         </div>
 
@@ -10,7 +10,7 @@
           <button @click="isCreateModalOpen = true" class="inline-flex items-center justify-center gap-2 font-bold rounded-xl transition-all duration-300 ease-out active:scale-95 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shadow-sm hover:shadow-md hover:bg-emerald-500 hover:text-white px-5 py-3 text-[0.95rem]">
             <UserCheck :size="18" /> Create User
           </button>
-          <button @click="fetchUsers(true)" class="inline-flex items-center justify-center gap-2 font-bold rounded-xl transition-all duration-300 ease-out active:scale-95 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/30 shadow-sm hover:shadow-md hover:bg-indigo-500 hover:text-white px-5 py-3 text-[0.95rem]">
+          <button @click="fetchUsers(true)" class="inline-flex items-center justify-center gap-2 font-bold rounded-xl transition-all duration-300 ease-out active:scale-95 bg-[var(--bg-secondary)] dark:bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] dark:text-[var(--accent-primary)] border border-[var(--border-color)] dark:border-[var(--border-color)] shadow-sm hover:shadow-md hover:bg-[var(--accent-primary)] hover:text-white px-5 py-3 text-[0.95rem]">
             <RefreshCw :size="18" :class="{'animate-spin': loadingSync}" /> Sync Now
           </button>
           <button @click="openDatabaseModal" class="inline-flex items-center justify-center gap-2 font-bold rounded-xl transition-all duration-300 ease-out active:scale-95 bg-[var(--text-primary)] text-[var(--bg-primary)] shadow-[0_4px_12px_rgba(0,0,0,0.1)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.15)] hover:-translate-y-0.5 px-5 py-3 text-[0.95rem]">
@@ -27,18 +27,18 @@
               <input 
                 v-model="searchQuery" 
                 type="text" 
-                class="w-full pl-[2.6rem] h-[42px] rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-[0.9rem] focus:border-[var(--accent-primary)] focus:outline-none focus:ring-[3px] focus:ring-indigo-500/20"
+                class="w-full pl-[2.6rem] h-[42px] rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-[0.9rem] focus:border-[var(--accent-primary)] focus:outline-none focus:ring-[3px] focus:ring-[var(--accent-gold-soft)]"
                 placeholder="Search by Student ID, Name, Room, Major, Phone..." 
               />
             </div>
             <div class="relative flex items-center w-[160px]">
-              <select v-model="filterGeneration" class="w-full h-[42px] px-3 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-[0.9rem] focus:border-[var(--accent-primary)] focus:outline-none focus:ring-[3px] focus:ring-indigo-500/20 appearance-none">
+              <select v-model="filterGeneration" class="w-full h-[42px] px-3 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-[0.9rem] focus:border-[var(--accent-primary)] focus:outline-none focus:ring-[3px] focus:ring-[var(--accent-gold-soft)] appearance-none">
                 <option value="">All Generations</option>
                 <option v-for="gen in uniqueGenerations" :key="gen" :value="gen">{{ gen }}</option>
               </select>
             </div>
             <div class="relative flex items-center w-[160px]">
-              <select v-model="filterClass" class="w-full h-[42px] px-3 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-[0.9rem] focus:border-[var(--accent-primary)] focus:outline-none focus:ring-[3px] focus:ring-indigo-500/20 appearance-none">
+              <select v-model="filterClass" class="w-full h-[42px] px-3 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-[0.9rem] focus:border-[var(--accent-primary)] focus:outline-none focus:ring-[3px] focus:ring-[var(--accent-gold-soft)] appearance-none">
                 <option value="">All Classes</option>
                 <option v-for="cls in uniqueClasses" :key="cls" :value="cls">{{ cls }}</option>
               </select>
@@ -121,7 +121,7 @@
                 <td class="p-4 border-b border-[var(--border-color)] text-[0.9rem]">
                   <div class="flex flex-col gap-1">
                     <span class="font-mono font-bold bg-[var(--accent-gradient)] text-transparent bg-clip-text text-[0.88rem]">{{ u.student_id || 'DUC-USER' }}</span>
-                    <span v-if="u.dorm_room" class="text-[0.75rem] font-semibold bg-indigo-500/12 text-indigo-500 px-2 py-0.5 rounded-full w-fit">Room {{ u.dorm_room }}</span>
+                    <span v-if="u.dorm_room" class="text-[0.75rem] font-semibold bg-[var(--accent-primary)]/12 text-[var(--accent-primary)] px-2 py-0.5 rounded-full w-fit">Room {{ u.dorm_room }}</span>
                   </div>
                 </td>
                 <td class="p-4 border-b border-[var(--border-color)] text-[0.9rem]">
@@ -149,7 +149,7 @@
                 </td>
                 <td class="p-4 border-b border-[var(--border-color)] text-[0.9rem]">{{ formatDate(u.created_at) }}</td>
                 <td class="p-4 border-b border-[var(--border-color)] text-[0.9rem]">
-                  <button @click="openProfileModal(u)" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-gray-100 dark:bg-gray-800/50 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-800 hover:border-indigo-400 dark:hover:border-indigo-500 hover:-translate-y-px px-4 py-2 text-sm">
+                  <button @click="openProfileModal(u)" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-gray-100 dark:bg-gray-800/50 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-800 hover:border-[var(--border-color)] dark:hover:border-[var(--border-color)] hover:-translate-y-px px-4 py-2 text-sm">
                     <User :size="14" /> Profile
                   </button>
                 </td>
@@ -205,7 +205,7 @@
                 <div class="flex items-center gap-3 flex-wrap">
                   <h3 class="text-[1.35rem] font-extrabold text-[var(--text-primary)] m-0">{{ selectedStudent.name_latin || selectedStudent.name }}</h3>
                   <span class="text-[1.1rem] bg-[var(--accent-gradient)] text-white px-3 py-1 rounded-full font-mono font-bold">{{ selectedStudent.student_id || 'N/A' }}</span>
-                  <span v-if="selectedStudent.dorm_room" class="text-[0.85rem] px-3 py-1 font-semibold bg-indigo-500/12 text-indigo-500 rounded-full w-fit">Room {{ selectedStudent.dorm_room }}</span>
+                  <span v-if="selectedStudent.dorm_room" class="text-[0.85rem] px-3 py-1 font-semibold bg-[var(--accent-primary)]/12 text-[var(--accent-primary)] rounded-full w-fit">Room {{ selectedStudent.dorm_room }}</span>
                 </div>
                 <div v-if="selectedStudent.name_khmer" class="text-[0.95rem] text-[var(--text-secondary)] mt-1">ឈ្មោះខ្មែរ: {{ selectedStudent.name_khmer }}</div>
                 <div class="text-[0.85rem] text-[var(--text-muted)] mt-1 font-mono">{{ selectedStudent.email }}</div>
@@ -295,7 +295,7 @@
           </div>
 
           <footer class="flex justify-end items-center gap-3 mt-6 pt-5 border-t border-[var(--border-color)]">
-            <button @click="isProfileModalOpen = false" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 hover:-translate-y-px hover:shadow-md px-5 py-2.5 text-sm">Close Profile</button>
+            <button @click="isProfileModalOpen = false" class="inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 ease-out active:scale-95 bg-[var(--accent-primary)] text-white shadow-sm hover:bg-[var(--accent-primary)] hover:-translate-y-px hover:shadow-md px-5 py-2.5 text-sm">Close Profile</button>
           </footer>
         </div>
       </div>
@@ -312,35 +312,35 @@
             <div class="grid grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-semibold mb-1">Student ID *</label>
-                <input v-model="newUser.student_id" required type="text" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-indigo-500 focus:outline-none" placeholder="DUC2024-..." />
+                <input v-model="newUser.student_id" required type="text" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-[var(--border-color)] focus:outline-none" placeholder="DUC2024-..." />
               </div>
               <div>
                 <label class="block text-sm font-semibold mb-1">Email</label>
-                <input v-model="newUser.email" type="email" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-indigo-500 focus:outline-none" placeholder="user@duc.com" />
+                <input v-model="newUser.email" type="email" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-[var(--border-color)] focus:outline-none" placeholder="user@duc.com" />
               </div>
               <div>
                 <label class="block text-sm font-semibold mb-1">Full Name (English) *</label>
-                <input v-model="newUser.name_latin" required type="text" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-indigo-500 focus:outline-none" placeholder="e.g. SOK SAN" />
+                <input v-model="newUser.name_latin" required type="text" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-[var(--border-color)] focus:outline-none" placeholder="e.g. SOK SAN" />
               </div>
               <div>
                 <label class="block text-sm font-semibold mb-1">Full Name (Khmer)</label>
-                <input v-model="newUser.name_khmer" type="text" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-indigo-500 focus:outline-none" placeholder="e.g. សុខ សាន" />
+                <input v-model="newUser.name_khmer" type="text" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-[var(--border-color)] focus:outline-none" placeholder="e.g. សុខ សាន" />
               </div>
               <div>
                 <label class="block text-sm font-semibold mb-1">Password</label>
-                <input v-model="newUser.password" type="password" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-indigo-500 focus:outline-none" placeholder="Leave empty for default (Student ID)" />
+                <input v-model="newUser.password" type="password" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-[var(--border-color)] focus:outline-none" placeholder="Leave empty for default (Student ID)" />
               </div>
               <div>
                 <label class="block text-sm font-semibold mb-1">Phone</label>
-                <input v-model="newUser.phone" type="text" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-indigo-500 focus:outline-none" placeholder="e.g. 012345678" />
+                <input v-model="newUser.phone" type="text" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-[var(--border-color)] focus:outline-none" placeholder="e.g. 012345678" />
               </div>
               <div class="col-span-2 md:col-span-1">
                 <label class="block text-sm font-semibold mb-1">Telegram Username</label>
-                <input v-model="newUser.telegram" type="text" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-indigo-500 focus:outline-none" placeholder="e.g. @soksan" />
+                <input v-model="newUser.telegram" type="text" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-[var(--border-color)] focus:outline-none" placeholder="e.g. @soksan" />
               </div>
               <div class="col-span-2 md:col-span-1">
                 <label class="block text-sm font-semibold mb-1">Gender</label>
-                <select v-model="newUser.gender" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-indigo-500 focus:outline-none">
+                <select v-model="newUser.gender" class="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm focus:border-[var(--border-color)] focus:outline-none">
                   <option value="">Select Gender</option>
                   <option value="ប្រុស">ប្រុស (Male)</option>
                   <option value="ស្រី">ស្រី (Female)</option>
@@ -348,14 +348,14 @@
               </div>
             </div>
             
-            <div class="bg-indigo-500/10 border border-indigo-500/20 p-3 rounded-lg flex items-start gap-3 mt-4">
-              <AlertCircle :size="18" class="text-indigo-400 mt-0.5 shrink-0" />
+            <div class="bg-[var(--accent-primary)]/10 border border-[var(--border-color)] p-3 rounded-lg flex items-start gap-3 mt-4">
+              <AlertCircle :size="18" class="text-[var(--accent-primary)] mt-0.5 shrink-0" />
               <p class="text-xs text-indigo-200">The user's default password will be their Student ID if not provided explicitly during this creation process.</p>
             </div>
 
             <footer class="flex justify-end gap-3 mt-6 pt-5 border-t border-[var(--border-color)]">
               <button type="button" @click="isCreateModalOpen = false" class="px-5 py-2.5 rounded-lg font-semibold text-sm bg-gray-500/10 hover:bg-gray-500/20 transition-all">Cancel</button>
-              <button type="submit" :disabled="creatingUser" class="px-5 py-2.5 rounded-lg font-semibold text-sm bg-indigo-600 text-white hover:bg-indigo-700 transition-all disabled:opacity-50 flex items-center gap-2">
+              <button type="submit" :disabled="creatingUser" class="px-5 py-2.5 rounded-lg font-semibold text-sm bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary)] transition-all disabled:opacity-50 flex items-center gap-2">
                 <Loader2 v-if="creatingUser" :size="16" class="animate-spin" />
                 {{ creatingUser ? 'Creating...' : 'Create User' }}
               </button>
@@ -367,7 +367,7 @@
       <!-- Live Database Modal -->
       <div v-if="isDatabaseModalOpen" class="fixed inset-0 z-[1000] flex items-center justify-center p-4 sm:p-6" @click.self="isDatabaseModalOpen = false">
         <div class="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/70 backdrop-blur-md transition-all duration-500 animate-in fade-in"></div>
-        <div class="relative w-full max-w-[500px] bg-[var(--bg-card)] rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.15)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.4)] border border-[var(--border-color)] overflow-hidden p-8 animate-[fadeInUp_0.4s_cubic-bezier(0.16,1,0.3,1)_both] transform-gpu">
+        <div class="relative w-full max-w-[500px] bg-[var(--bg-card)] rounded-[var(--radius-xl)] shadow-[0_20px_60px_rgba(0,0,0,0.15)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.4)] border border-[var(--border-color)] overflow-hidden p-8 animate-[fadeInUp_0.4s_cubic-bezier(0.16,1,0.3,1)_both] transform-gpu">
           <header class="flex justify-between items-start mb-6">
             <div>
               <h2 class="text-[1.5rem] font-black tracking-tight text-[var(--text-primary)] mb-1">Live Database</h2>

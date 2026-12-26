@@ -55,6 +55,7 @@ const SCHEMAS = {
   'Settings': ['id', 'setting_key', 'setting_value', 'updated_at'],
   'UserSessions': ['id', 'user_id', 'device_type', 'os', 'browser', 'ip_address', 'status', 'created_at', 'last_active', 'device_name', 'location'],
   'User2FA': ['id', 'user_id', 'secret', 'is_enabled', 'created_at', 'updated_at'],
+  'UserGoogleLinks': ['id', 'user_id', 'google_sub', 'google_email', 'google_name', 'google_picture', 'connected_at'],
   'PushSubscriptions': ['id', 'user_id', 'endpoint', 'p256dh', 'auth', 'created_at']
 };
 

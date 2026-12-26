@@ -1,19 +1,20 @@
 <template>
   <div class="max-w-[1280px] mx-auto px-6 pb-16 pt-6 max-sm:px-2 max-sm:pb-20 max-sm:pt-3">
     <!-- Header -->
-    <header class="mb-8">
+    <header class="mb-8 pb-5 border-b border-[var(--border-color)]">
       <div>
-        <h1 class="text-3xl font-bold text-[var(--text-primary)] mb-2 tracking-tight">{{ localeStore.t('catalog') }} Collection</h1>
-        <p class="text-[0.95rem] text-[var(--text-secondary)]">{{ localeStore.t('catalogSubtitle') || 'Browse and filter the complete DUC University Library collection.' }}</p>
+        <span class="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold)] block mb-1">Dewey International University</span>
+        <h1 class="font-serif-classic text-[1.9rem] font-bold text-[var(--text-primary)] mb-1.5 tracking-tight">{{ localeStore.t('catalog') }} Collection</h1>
+        <p class="text-[0.92rem] text-[var(--text-secondary)]">{{ localeStore.t('catalogSubtitle') || 'Browse and filter the complete DUC University Library collection.' }}</p>
       </div>
     </header>
 
     <!-- Search & Filter Controls Section -->
-    <section class="mb-10">
-      <!-- Minimal Search Input -->
-      <div class="relative w-full max-w-2xl mx-auto mb-8">
-        <div class="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-[var(--bg-input)] border border-[var(--border-color)] shadow-sm transition-all duration-200" :class="{ 'ring-2 ring-indigo-500/20 border-indigo-500': isSearchFocused || booksStore.searchQuery }">
-          <Search :size="18" class="text-[var(--text-secondary)] shrink-0 cursor-pointer" :class="{ 'text-indigo-500': isSearchFocused || booksStore.searchQuery }" @click="() => searchInputRef?.focus()" />
+    <section class="mb-9">
+      <!-- Classic Search Input -->
+      <div class="relative w-full max-w-2xl mx-auto mb-7">
+        <div class="flex items-center gap-3 px-4 py-2 rounded-[var(--radius-md)] bg-[var(--bg-input)] border border-[var(--border-color)] transition-colors duration-150" :class="{ 'border-[var(--accent-primary)] ring-2 ring-[var(--accent-gold-soft)]': isSearchFocused || booksStore.searchQuery }">
+          <Search :size="17" class="text-[var(--text-muted)] shrink-0 cursor-pointer" :class="{ 'text-[var(--accent-primary)]': isSearchFocused || booksStore.searchQuery }" @click="() => searchInputRef?.focus()" />
           <input 
             ref="searchInputRef"
             v-model="booksStore.searchQuery"
@@ -22,11 +23,11 @@
             @input="handleSearch"
             type="text" 
             :placeholder="localeStore.t('searchPlaceholder')"
-            class="flex-1 bg-transparent border-none outline-none text-[0.95rem] text-[var(--text-primary)] placeholder-[var(--text-muted)]"
+            class="flex-1 bg-transparent border-none outline-none text-[0.92rem] text-[var(--text-primary)] placeholder-[var(--text-muted)] py-1 px-0"
           />
-          <span class="text-[0.7rem] font-bold text-[var(--text-muted)] bg-[var(--bg-card-hover)] px-2 py-1 rounded border border-[var(--border-color)]">Ctrl K</span>
-          <button v-if="booksStore.searchQuery" @click="clearSearch" class="bg-transparent border-none text-[var(--text-secondary)] cursor-pointer p-1 hover:text-[var(--text-primary)] flex items-center" title="Clear Search">
-            <X :size="16" />
+          <span class="text-[0.68rem] font-medium text-[var(--text-muted)] bg-[var(--bg-secondary)] px-1.5 py-0.5 rounded-[var(--radius-sm)] border border-[var(--border-color)]">Ctrl K</span>
+          <button v-if="booksStore.searchQuery" @click="clearSearch" class="bg-transparent border-none text-[var(--text-muted)] cursor-pointer p-1 hover:text-[var(--text-primary)] flex items-center" title="Clear Search">
+            <X :size="15" />
           </button>
         </div>
       </div>
@@ -34,22 +35,22 @@
       <!-- Categories & Controls Row -->
       <div class="flex flex-col gap-2.5 w-full">
         <!-- Tier 1: Parent Catalogs Bar -->
-        <div class="flex items-center justify-between gap-4 w-full">
+        <div class="flex items-center justify-between gap-4 w-full pb-3 border-b border-[var(--border-color)]">
           <div class="flex items-center gap-2 flex-1 min-w-0 max-sm:w-full">
-            <button @click="scrollCategories('left')" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] cursor-pointer shrink-0 z-[2] transition-colors" title="Scroll Left">
-              <ChevronLeft :size="16" />
+            <button @click="scrollCategories('left')" class="inline-flex items-center justify-center w-8 h-8 rounded-[var(--radius-md)] bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] cursor-pointer shrink-0 z-[2] transition-colors" title="Scroll Left">
+              <ChevronLeft :size="15" />
             </button>
 
             <div 
-              class="flex items-center gap-2 overflow-x-auto overflow-y-hidden py-1 scroll-smooth flex-1 min-w-0 scrollbar-none" 
+              class="flex items-center gap-1.5 overflow-x-auto overflow-y-hidden py-0.5 scroll-smooth flex-1 min-w-0 scrollbar-none" 
               ref="categoryScrollRef"
               @wheel.prevent="handleCategoryWheel"
             >
               <!-- All Books -->
               <button 
                 @click="selectCategory('all')" 
-                class="px-4 py-1.5 rounded-lg text-[0.85rem] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200 max-sm:max-w-[160px] max-sm:truncate max-sm:px-3 max-sm:text-xs"
-                :class="booksStore.selectedCategory === 'all' ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] shadow-sm border-transparent' : 'bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-primary)]'"
+                class="px-3.5 py-1.5 rounded-[var(--radius-md)] text-[0.83rem] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 max-sm:max-w-[160px] max-sm:truncate max-sm:px-3 max-sm:text-xs"
+                :class="booksStore.selectedCategory === 'all' ? 'classic-btn-primary' : 'bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]'"
               >
                 {{ localeStore.t('allCategories') }}
               </button>
@@ -59,40 +60,40 @@
                 v-for="parent in rootCategories" 
                 :key="parent.id"
                 @click="selectParentCategory(parent.id)"
-                class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-[0.85rem] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200 max-sm:max-w-[180px] max-sm:truncate max-sm:px-3 max-sm:text-xs"
-                :class="activeParentCategory?.id === parent.id ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] shadow-sm border-transparent' : 'bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-primary)]'"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[var(--radius-md)] text-[0.83rem] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 max-sm:max-w-[180px] max-sm:truncate max-sm:px-3 max-sm:text-xs"
+                :class="activeParentCategory?.id === parent.id ? 'classic-btn-primary' : 'bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]'"
               >
                 <span :style="(localeStore.currentLang === 'km' && parent.name_km) ? 'font-family: \'Siemreab\', sans-serif;' : ''">
                   {{ (localeStore.currentLang === 'km' && parent.name_km) ? parent.name_km : parent.name }}
                 </span>
-                <span class="opacity-60 text-[0.78rem]">({{ parent.total_book_count ?? parent.book_count ?? 0 }})</span>
-                <ChevronDown v-if="booksStore.categories.some(c => String(c.parent_id) === String(parent.id))" :size="13" class="opacity-70 transition-transform duration-200" :class="activeParentCategory?.id === parent.id ? 'rotate-180' : ''" />
+                <span class="opacity-60 text-[0.75rem] tabular-nums">({{ parent.total_book_count ?? parent.book_count ?? 0 }})</span>
+                <ChevronDown v-if="booksStore.categories.some(c => String(c.parent_id) === String(parent.id))" :size="13" class="opacity-70 transition-transform duration-150" :class="activeParentCategory?.id === parent.id ? 'rotate-180' : ''" />
               </button>
             </div>
 
-            <button @click="scrollCategories('right')" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] cursor-pointer shrink-0 z-[2] transition-colors" title="Scroll Right">
-              <ChevronRight :size="16" />
+            <button @click="scrollCategories('right')" class="inline-flex items-center justify-center w-8 h-8 rounded-[var(--radius-md)] bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] cursor-pointer shrink-0 z-[2] transition-colors" title="Scroll Right">
+              <ChevronRight :size="15" />
             </button>
           </div>
         </div>
 
-        <!-- Tier 2: Sub-Catalogs Bar (Appears when active parent has sub-categories) -->
+        <!-- Tier 2: Sub-Catalogs Bar -->
         <transition
-          enter-active-class="transition duration-200 ease-out"
-          enter-from-class="opacity-0 -translate-y-2 scale-98"
-          enter-to-class="opacity-100 translate-y-0 scale-100"
-          leave-active-class="transition duration-150 ease-in"
-          leave-from-class="opacity-100 translate-y-0 scale-100"
-          leave-to-class="opacity-0 -translate-y-2 scale-98"
+          enter-active-class="transition duration-150 ease-out"
+          enter-from-class="opacity-0 -translate-y-1"
+          enter-to-class="opacity-100 translate-y-0"
+          leave-active-class="transition duration-100 ease-in"
+          leave-from-class="opacity-100 translate-y-0"
+          leave-to-class="opacity-0 -translate-y-1"
         >
-          <div v-if="activeParentCategory && activeParentSubcategories.length > 0" class="flex items-center gap-2 w-full pl-2 sm:pl-3 py-2 px-2.5 rounded-xl bg-slate-500/5 dark:bg-slate-500/10 border border-[var(--border-color)]/60">
-            <div class="flex items-center gap-1.5 text-[0.78rem] font-bold text-[var(--accent-primary)] uppercase tracking-wider shrink-0 pl-1">
-              <CornerDownRight :size="14" stroke-width="2.5" />
+          <div v-if="activeParentCategory && activeParentSubcategories.length > 0" class="flex items-center gap-2 w-full pl-2 sm:pl-3 py-2 px-2.5 rounded-[var(--radius-md)] bg-[var(--bg-secondary)]/70 border border-[var(--border-color)]">
+            <div class="flex items-center gap-1.5 text-[0.72rem] font-semibold text-[var(--accent-gold)] uppercase tracking-[0.08em] shrink-0 pl-1">
+              <CornerDownRight :size="13" />
               <span class="hidden sm:inline">Sub-Catalogs:</span>
             </div>
 
-            <button @click="scrollSubCategories('left')" class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] cursor-pointer shrink-0 transition-colors" title="Scroll Left">
-              <ChevronLeft :size="14" />
+            <button @click="scrollSubCategories('left')" class="inline-flex items-center justify-center w-7 h-7 rounded-[var(--radius-sm)] bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] cursor-pointer shrink-0 transition-colors" title="Scroll Left">
+              <ChevronLeft :size="13" />
             </button>
 
             <div 
@@ -103,11 +104,11 @@
               <!-- "All in Parent" button -->
               <button 
                 @click="selectCategory(activeParentCategory.id)" 
-                class="px-3 py-1 rounded-lg text-[0.8rem] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200"
-                :class="booksStore.selectedCategory === activeParentCategory.id ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)]'"
+                class="px-3 py-1 rounded-[var(--radius-sm)] text-[0.79rem] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                :class="booksStore.selectedCategory === activeParentCategory.id ? 'classic-btn-primary' : 'bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
               >
                 {{ localeStore.currentLang === 'km' ? 'ទាំងអស់ក្នុង ' + (activeParentCategory.name_km || activeParentCategory.name) : 'All in ' + activeParentCategory.name }} 
-                <span class="opacity-70 text-[0.75rem] ml-1">({{ activeParentCategory.total_book_count ?? activeParentCategory.book_count ?? 0 }})</span>
+                <span class="opacity-70 text-[0.73rem] ml-1 tabular-nums">({{ activeParentCategory.total_book_count ?? activeParentCategory.book_count ?? 0 }})</span>
               </button>
 
               <!-- Individual Sub-categories -->
@@ -115,18 +116,18 @@
                 v-for="sub in activeParentSubcategories" 
                 :key="sub.id"
                 @click="selectCategory(sub.id)"
-                class="px-3 py-1 rounded-lg text-[0.8rem] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200"
-                :class="booksStore.selectedCategory === sub.id ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)]'"
+                class="px-3 py-1 rounded-[var(--radius-sm)] text-[0.79rem] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                :class="booksStore.selectedCategory === sub.id ? 'classic-btn-primary' : 'bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'"
               >
                 <span :style="(localeStore.currentLang === 'km' && sub.name_km) ? 'font-family: \'Siemreab\', sans-serif;' : ''">
                   {{ (localeStore.currentLang === 'km' && sub.name_km) ? sub.name_km : sub.name }}
                 </span>
-                <span class="opacity-70 text-[0.75rem] ml-1">({{ sub.total_book_count ?? sub.book_count ?? 0 }})</span>
+                <span class="opacity-70 text-[0.73rem] ml-1 tabular-nums">({{ sub.total_book_count ?? sub.book_count ?? 0 }})</span>
               </button>
             </div>
 
-            <button @click="scrollSubCategories('right')" class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] cursor-pointer shrink-0 transition-colors" title="Scroll Right">
-              <ChevronRight :size="14" />
+            <button @click="scrollSubCategories('right')" class="inline-flex items-center justify-center w-7 h-7 rounded-[var(--radius-sm)] bg-transparent border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] cursor-pointer shrink-0 transition-colors" title="Scroll Right">
+              <ChevronRight :size="13" />
             </button>
           </div>
         </transition>
@@ -136,9 +137,9 @@
     <!-- Books Catalog Grid Section -->
     <section>
       <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center gap-3">
+        <div class="flex items-center flex-wrap gap-3">
           <div class="flex items-center gap-2">
-            <h3 class="text-xl font-bold text-[var(--text-primary)] tracking-tight">
+            <h3 class="font-serif-classic text-[1.35rem] font-bold text-[var(--text-primary)] tracking-tight">
               {{ activeParentCategory ? ((localeStore.currentLang === 'km' && activeParentCategory.name_km) ? activeParentCategory.name_km : activeParentCategory.name) : localeStore.t('allCatalogBooks') }}
             </h3>
             <div v-if="activeSubCategory" class="flex items-center gap-1.5 text-[var(--accent-primary)] font-bold text-[1.1rem]">
@@ -148,10 +149,10 @@
               </span>
             </div>
           </div>
-          <span class="text-[0.75rem] font-semibold text-[var(--text-secondary)] bg-[var(--bg-card-hover)] px-2.5 py-1 rounded-md border border-[var(--border-color)]" v-if="!booksStore.loading">
+          <span class="text-[0.74rem] font-medium text-[var(--text-secondary)] bg-[var(--bg-secondary)] px-2.5 py-0.5 rounded-[var(--radius-sm)] border border-[var(--border-color)] tabular-nums" v-if="!booksStore.loading">
             {{ displayedBooks.length }} {{ localeStore.t('booksAvailable') || 'books available' }}
           </span>
-          <button v-if="activeParentCategory" @click="selectCategory('all')" class="text-[0.78rem] text-indigo-500 hover:underline font-semibold ml-1 cursor-pointer">
+          <button v-if="activeParentCategory" @click="selectCategory('all')" class="text-[0.8rem] text-[var(--accent-primary)] hover:underline font-medium ml-1 cursor-pointer bg-transparent border-none">
             {{ localeStore.currentLang === 'km' ? 'បង្ហាញទាំងអស់' : 'View All' }}
           </button>
         </div>
@@ -197,8 +198,8 @@
               <button 
                 v-else
                 @click="goToPage(page)"
-                class="flex items-center justify-center w-9 h-9 rounded-md text-[0.85rem] font-bold transition-colors cursor-pointer border"
-                :class="currentPage === page ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] border-transparent' : 'bg-transparent border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:border-[var(--border-color)]'"
+                class="flex items-center justify-center w-9 h-9 rounded-[var(--radius-md)] text-[0.84rem] font-semibold transition-colors cursor-pointer tabular-nums"
+                :class="currentPage === page ? 'classic-btn-primary' : 'bg-transparent border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:border-[var(--border-color)] hover:text-[var(--text-primary)]'"
               >
                 {{ page }}
               </button>

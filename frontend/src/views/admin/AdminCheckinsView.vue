@@ -1,11 +1,16 @@
 <template>
-<main class="flex-1 py-8 px-10 pb-20 w-[calc(100%-280px)] max-w-none print:w-full print:p-0 print:m-0 print:block">
-      <header class="mb-10 flex flex-col gap-2 print:hidden">
-        <div class="flex items-center gap-3 text-indigo-500 mb-1">
-          <MapPin :size="28" class="p-1.5 bg-indigo-500/10 rounded-lg shadow-sm" />
-          <h1 class="text-[2.2rem] font-extrabold tracking-tight">Check-Ins <span class="text-transparent bg-clip-text [background-image:var(--accent-gradient)]">Management</span></h1>
+<main class="flex-1 min-w-0 py-7 px-8 pb-16 max-[900px]:px-4 max-w-none print:w-full print:p-0 print:m-0 print:block">
+      <!-- Clean Classic Header -->
+      <header class="mb-7 pb-5 border-b border-[var(--border-color)] flex items-end justify-between gap-4 flex-wrap print:hidden">
+        <div>
+          <span class="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold)] block mb-1">Attendance Log</span>
+          <h1 class="font-serif-classic text-[1.9rem] font-bold tracking-tight text-[var(--text-primary)] leading-tight">Check-Ins Management</h1>
+          <p class="text-[0.9rem] text-[var(--text-secondary)] mt-1">View and monitor library check-ins from students and members.</p>
         </div>
-        <p class="text-[0.95rem] text-[var(--text-secondary)] max-w-2xl leading-relaxed">View and monitor library check-ins from students and members.</p>
+        <button @click="printReport" class="classic-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-[0.83rem] whitespace-nowrap cursor-pointer">
+          <Printer :size="15" />
+          <span>Print PDF</span>
+        </button>
       </header>
 
       <!-- Print Header (Hidden on screen, visible on print) -->
@@ -35,42 +40,43 @@
         </div>
       </div>
 
-      <div class="bg-[var(--bg-card)] border-[var(--border-color)] shadow-[0_2px_10px_rgba(0,0,0,0.02)] border rounded-2xl overflow-hidden flex flex-col transition-all duration-300 mt-10 print:mt-0 print:border-none print:shadow-none print:rounded-none print:block print:overflow-visible">
-        <!-- Header & Filters -->
-        <div class="p-5 sm:p-6 border-b border-[var(--border-color)] bg-[var(--bg-card)] flex items-center justify-between gap-6 flex-wrap print:hidden">
-          <div class="flex flex-wrap items-center gap-4">
-            <div class="flex gap-1.5 p-1.5 bg-gray-500/5 rounded-xl border border-[var(--border-color)]/50 shadow-inner overflow-x-auto max-w-full">
+      <div class="bg-[var(--bg-card)] border border-[var(--border-color)] shadow-[var(--shadow-subtle)] rounded-[var(--radius-lg)] overflow-hidden flex flex-col print:mt-0 print:border-none print:shadow-none print:rounded-none print:block print:overflow-visible">
+        <!-- Clean Filter Toolbar -->
+        <div class="px-5 py-3.5 border-b border-[var(--border-color)] bg-[var(--bg-secondary)]/50 flex items-center justify-between gap-3 flex-wrap print:hidden">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- All / Today Toggle -->
+            <div class="flex items-center bg-[var(--bg-input)] rounded-[var(--radius-md)] p-0.5 border border-[var(--border-color)] h-[36px]">
               <button 
                 v-for="filter in ['all', 'today']" 
                 :key="filter"
                 @click="activeFilter = filter"
-                class="relative px-5 py-2 rounded-lg text-[0.82rem] font-bold tracking-wide transition-all duration-300 capitalize overflow-hidden group whitespace-nowrap shrink-0"
-                :class="activeFilter === filter ? 'text-white shadow-md [background:var(--accent-gradient)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-gray-500/10'"
+                class="px-3.5 h-full rounded-[var(--radius-sm)] text-[0.78rem] font-medium capitalize transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                :class="activeFilter === filter ? 'classic-btn-primary' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-transparent'"
               >
                 {{ filter }}
               </button>
             </div>
             
-            <!-- Custom Premium Dropdowns -->
-            <div class="flex items-center gap-3">
+            <!-- Custom Dropdowns -->
+            <div class="flex items-center gap-2">
               <!-- Full screen overlay for click-outside -->
               <div v-if="yearDropdownOpen || monthDropdownOpen" @click="yearDropdownOpen = false; monthDropdownOpen = false" class="fixed inset-0 z-40"></div>
 
               <!-- Year Custom Dropdown -->
               <div class="relative z-50">
-                <div @click="yearDropdownOpen = !yearDropdownOpen" class="flex items-center justify-between bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] text-[0.88rem] font-bold rounded-[12px] px-3.5 py-2.5 cursor-pointer hover:border-indigo-300 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.02)] min-w-[120px]" :class="{'ring-4 ring-indigo-500/10 border-indigo-500': yearDropdownOpen}">
-                  <div class="flex items-center gap-2.5">
-                    <CalendarDays :size="16" class="text-indigo-500" />
-                    <span>{{ selectedYear || 'Select Year' }}</span>
+                <div @click="yearDropdownOpen = !yearDropdownOpen" class="flex items-center justify-between bg-[var(--bg-input)] border border-[var(--border-color)] text-[var(--text-primary)] text-[0.78rem] font-medium rounded-[var(--radius-md)] px-3 h-[36px] cursor-pointer hover:border-[var(--border-strong)] transition-colors min-w-[125px]" :class="{'border-[var(--accent-primary)]': yearDropdownOpen}">
+                  <div class="flex items-center gap-2">
+                    <CalendarDays :size="13" class="text-[var(--text-muted)]" />
+                    <span>{{ selectedYear || 'All Years' }}</span>
                   </div>
-                  <ChevronDown :size="16" class="text-[var(--text-muted)] transition-transform duration-300 ml-2" :class="{'rotate-180': yearDropdownOpen}" />
+                  <ChevronDown :size="13" class="text-[var(--text-muted)] transition-transform duration-200 ml-2" :class="{'rotate-180': yearDropdownOpen}" />
                 </div>
                 
                 <!-- Dropdown Menu -->
-                <transition enter-active-class="transition duration-200 ease-out" enter-from-class="transform scale-95 opacity-0" enter-to-class="transform scale-100 opacity-100" leave-active-class="transition duration-75 ease-in" leave-from-class="transform scale-100 opacity-100" leave-to-class="transform scale-95 opacity-0">
-                  <div v-if="yearDropdownOpen" class="absolute top-[calc(100%+8px)] left-0 w-full min-w-[140px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[12px] shadow-[0_10px_40px_rgba(0,0,0,0.08)] py-1.5 overflow-hidden origin-top">
-                    <div @click="selectYear(''); yearDropdownOpen = false" class="px-4 py-2.5 text-[0.85rem] font-medium text-[var(--text-muted)] hover:bg-gray-500/10 cursor-pointer transition-colors">Clear Year</div>
-                    <div v-for="year in availableYears" :key="year" @click="selectYear(year); yearDropdownOpen = false" class="px-4 py-2.5 text-[0.88rem] font-bold text-[var(--text-primary)] hover:bg-indigo-500/10 hover:text-indigo-500 cursor-pointer transition-colors" :class="{'bg-indigo-500/10 text-indigo-500': selectedYear === year}">
+                <transition enter-active-class="transition duration-150 ease-out" enter-from-class="transform scale-98 opacity-0" enter-to-class="transform scale-100 opacity-100" leave-active-class="transition duration-100 ease-in" leave-from-class="transform scale-100 opacity-100" leave-to-class="transform scale-98 opacity-0">
+                  <div v-if="yearDropdownOpen" class="absolute top-[calc(100%+6px)] left-0 w-full min-w-[140px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-md)] shadow-[var(--shadow-panel)] py-1 overflow-hidden origin-top">
+                    <div @click="selectYear(''); yearDropdownOpen = false" class="px-3.5 py-2 text-[0.8rem] text-[var(--text-muted)] hover:bg-[var(--bg-secondary)] cursor-pointer transition-colors">All Years</div>
+                    <div v-for="year in availableYears" :key="year" @click="selectYear(year); yearDropdownOpen = false" class="px-3.5 py-2 text-[0.8rem] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] cursor-pointer transition-colors" :class="{'text-[var(--accent-primary)] bg-[var(--nav-active-bg)]': selectedYear === year}">
                       {{ year }}
                     </div>
                   </div>
@@ -79,16 +85,16 @@
 
               <!-- Month Custom Dropdown -->
               <div class="relative z-50">
-                <div @click="selectedYear ? monthDropdownOpen = !monthDropdownOpen : null" class="flex items-center justify-between bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] text-[0.88rem] font-bold rounded-[12px] px-4 py-2.5 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.02)] min-w-[140px]" :class="[!selectedYear ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer hover:border-indigo-300', monthDropdownOpen ? 'ring-4 ring-indigo-500/10 border-indigo-500' : '']">
+                <div @click="selectedYear ? monthDropdownOpen = !monthDropdownOpen : null" class="flex items-center justify-between bg-[var(--bg-input)] border border-[var(--border-color)] text-[var(--text-primary)] text-[0.78rem] font-medium rounded-[var(--radius-md)] px-3 h-[36px] transition-colors min-w-[125px]" :class="[!selectedYear ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer hover:border-[var(--border-strong)]', monthDropdownOpen ? 'border-[var(--accent-primary)]' : '']">
                   <span>{{ getMonthLabel(selectedMonth) || 'All Months' }}</span>
-                  <ChevronDown :size="16" class="text-[var(--text-muted)] transition-transform duration-300 ml-2" :class="{'rotate-180': monthDropdownOpen}" />
+                  <ChevronDown :size="13" class="text-[var(--text-muted)] transition-transform duration-200 ml-2" :class="{'rotate-180': monthDropdownOpen}" />
                 </div>
                 
                 <!-- Dropdown Menu -->
-                <transition enter-active-class="transition duration-200 ease-out" enter-from-class="transform scale-95 opacity-0" enter-to-class="transform scale-100 opacity-100" leave-active-class="transition duration-75 ease-in" leave-from-class="transform scale-100 opacity-100" leave-to-class="transform scale-95 opacity-0">
-                  <div v-if="monthDropdownOpen" class="absolute top-[calc(100%+8px)] left-0 w-full min-w-[140px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[12px] shadow-[0_10px_40px_rgba(0,0,0,0.08)] py-1.5 overflow-hidden origin-top">
-                    <div @click="selectMonth(''); monthDropdownOpen = false" class="px-4 py-2.5 text-[0.85rem] font-medium text-[var(--text-muted)] hover:bg-gray-500/10 cursor-pointer transition-colors">All Months</div>
-                    <div v-for="month in availableMonths" :key="month.value" @click="selectMonth(month.value); monthDropdownOpen = false" class="px-4 py-2.5 text-[0.88rem] font-bold text-[var(--text-primary)] hover:bg-indigo-500/10 hover:text-indigo-500 cursor-pointer transition-colors" :class="{'bg-indigo-500/10 text-indigo-500': selectedMonth === month.value}">
+                <transition enter-active-class="transition duration-150 ease-out" enter-from-class="transform scale-98 opacity-0" enter-to-class="transform scale-100 opacity-100" leave-active-class="transition duration-100 ease-in" leave-from-class="transform scale-100 opacity-100" leave-to-class="transform scale-98 opacity-0">
+                  <div v-if="monthDropdownOpen" class="absolute top-[calc(100%+6px)] left-0 w-full min-w-[140px] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[var(--radius-md)] shadow-[var(--shadow-panel)] py-1 overflow-hidden origin-top">
+                    <div @click="selectMonth(''); monthDropdownOpen = false" class="px-3.5 py-2 text-[0.8rem] text-[var(--text-muted)] hover:bg-[var(--bg-secondary)] cursor-pointer transition-colors">All Months</div>
+                    <div v-for="month in availableMonths" :key="month.value" @click="selectMonth(month.value); monthDropdownOpen = false" class="px-3.5 py-2 text-[0.8rem] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] cursor-pointer transition-colors" :class="{'text-[var(--accent-primary)] bg-[var(--nav-active-bg)]': selectedMonth === month.value}">
                       {{ month.label }}
                     </div>
                   </div>
@@ -97,163 +103,113 @@
             </div>
           </div>
           
-          <div class="flex items-center gap-4">
-            <div class="text-[0.85rem] font-semibold text-[var(--text-muted)] bg-gray-500/5 px-4 py-2 rounded-lg border border-[var(--border-color)]/50">
-              Showing <span class="text-[var(--text-primary)]">{{ filteredCheckins.length }}</span> check-ins
-            </div>
-            
-            <button @click="printReport" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-bold text-[0.85rem] transition-colors shadow-sm cursor-pointer">
-              <Printer :size="16" />
-              <span>Print PDF</span>
-            </button>
+          <div class="text-[0.8rem] text-[var(--text-muted)] tabular-nums">
+            Showing <span class="font-semibold text-[var(--text-primary)]">{{ filteredCheckins.length }}</span> check-ins
           </div>
         </div>
 
-        <!-- Premium Glassmorphic Skeleton Loader -->
-        <div v-if="loading && checkins.length === 0" class="animate-pulse w-full overflow-x-auto print:overflow-visible">
-          <table class="w-full text-left border-collapse min-w-[900px] print:min-w-0 opacity-70">
-            <thead>
-              <tr>
-                <th v-for="i in 8" :key="'th-'+i" class="px-6 py-4 bg-gray-500/5 border-b border-[var(--border-color)]">
-                  <div class="h-4 bg-[var(--border-color)] rounded w-24"></div>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="i in 5" :key="'tr-'+i">
-                <td class="px-6 py-4 border-b border-[var(--border-color)]">
-                  <div class="flex items-center gap-3.5">
-                    <div class="w-10 h-10 rounded-full bg-[var(--border-color)] shrink-0"></div>
-                    <div class="flex flex-col gap-2">
-                      <div class="h-4 bg-[var(--border-color)] rounded w-32"></div>
-                      <div class="h-3 bg-[var(--border-color)] rounded w-24"></div>
-                    </div>
-                  </div>
-                </td>
-                <td class="px-6 py-4 border-b border-[var(--border-color)]">
-                  <div class="h-4 bg-[var(--border-color)] rounded w-16"></div>
-                </td>
-                <td class="px-6 py-4 border-b border-[var(--border-color)]">
-                  <div class="h-4 bg-[var(--border-color)] rounded w-28"></div>
-                </td>
-                <td class="px-6 py-4 border-b border-[var(--border-color)]">
-                  <div class="h-4 bg-[var(--border-color)] rounded w-32"></div>
-                </td>
-                <td class="px-6 py-4 border-b border-[var(--border-color)]">
-                  <div class="h-4 bg-[var(--border-color)] rounded w-24"></div>
-                </td>
-                <td class="px-6 py-4 border-b border-[var(--border-color)] text-center">
-                  <div class="h-6 bg-[var(--border-color)] rounded-full w-12 mx-auto"></div>
-                </td>
-                <td class="px-6 py-4 border-b border-[var(--border-color)] text-center">
-                  <div class="h-6 bg-[var(--border-color)] rounded-lg w-20 mx-auto"></div>
-                </td>
-                <td class="px-6 py-4 border-b border-[var(--border-color)] text-right">
-                  <div class="h-8 w-8 bg-[var(--border-color)] rounded-lg ml-auto"></div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <!-- Clean Skeleton Loader -->
+        <div v-if="loading && checkins.length === 0" class="animate-pulse divide-y divide-[var(--border-color)]">
+          <div v-for="i in 5" :key="'sk-'+i" class="px-5 py-3.5 flex items-center gap-4">
+            <div class="w-9 h-9 rounded-full bg-[var(--bg-secondary)] shrink-0"></div>
+            <div class="flex-1 space-y-2">
+              <div class="h-3.5 bg-[var(--bg-secondary)] rounded w-1/4"></div>
+              <div class="h-3 bg-[var(--bg-secondary)] rounded w-1/6"></div>
+            </div>
+            <div class="h-3.5 bg-[var(--bg-secondary)] rounded w-20"></div>
+            <div class="h-6 bg-[var(--bg-secondary)] rounded w-20"></div>
+          </div>
         </div>
 
         <div v-else class="overflow-x-auto print:overflow-visible">
           <table class="w-full text-left border-collapse min-w-[900px] print:min-w-0 print-clean-table" style="font-family: 'Siemreap', sans-serif;">
             <thead>
-              <tr class="bg-gray-500/5 text-[var(--text-muted)] text-[0.75rem] font-bold tracking-wider">
-                <th class="px-6 py-4 border-b border-[var(--border-color)] whitespace-nowrap print:!text-[16px]">ឈ្មោះសិស្ស / សមាជិក</th>
-                <th class="px-6 py-4 border-b border-[var(--border-color)] text-center whitespace-nowrap print:!text-[16px]">ភេទ</th>
-                <th class="px-6 py-4 border-b border-[var(--border-color)] whitespace-nowrap print:!text-[16px]">ជំនាញ</th>
-                <th class="px-6 py-4 border-b border-[var(--border-color)] whitespace-nowrap print:!text-[16px]">ថ្នាក់</th>
-                <th class="px-6 py-4 border-b border-[var(--border-color)] whitespace-nowrap print:hidden">កាលបរិច្ឆេទ និង ម៉ោង</th>
-                <th @click="toggleSort" class="px-6 py-4 border-b border-[var(--border-color)] text-center whitespace-nowrap cursor-pointer hover:bg-gray-500/10 transition-colors select-none group print:!text-[16px]">
-                  <div class="flex items-center justify-center gap-2">
+              <tr class="bg-[var(--bg-secondary)]/80 border-b border-[var(--border-color)] text-[var(--text-muted)] text-[0.72rem] font-semibold uppercase tracking-[0.06em]">
+                <th class="px-5 py-3 whitespace-nowrap print:!text-[14px]">ឈ្មោះសិស្ស / សមាជិក</th>
+                <th class="px-3 py-3 text-center whitespace-nowrap print:!text-[14px]">ភេទ</th>
+                <th class="px-4 py-3 whitespace-nowrap print:!text-[14px]">ជំនាញ</th>
+                <th class="px-4 py-3 whitespace-nowrap print:!text-[14px]">ថ្នាក់</th>
+                <th class="px-4 py-3 whitespace-nowrap print:hidden">កាលបរិច្ឆេទ និង ម៉ោង</th>
+                <th @click="toggleSort" class="px-4 py-3 text-center whitespace-nowrap cursor-pointer hover:text-[var(--text-primary)] transition-colors select-none group print:!text-[14px]">
+                  <div class="inline-flex items-center justify-center gap-1.5">
                     <span>ចំនួនចូលសរុប</span>
-                    <span class="flex flex-col opacity-40 group-hover:opacity-100 transition-opacity print:hidden">
-                      <ChevronUp v-if="sortCheckinsBy === 'total_asc'" :size="14" class="text-indigo-500 font-bold" />
-                      <ChevronDown v-else-if="sortCheckinsBy === 'total_desc'" :size="14" class="text-indigo-500 font-bold" />
-                      <ArrowDownUp v-else :size="14" class="text-[var(--text-muted)]" />
+                    <span class="opacity-50 group-hover:opacity-100 transition-opacity print:hidden">
+                      <ChevronUp v-if="sortCheckinsBy === 'total_asc'" :size="13" class="text-[var(--accent-primary)]" />
+                      <ChevronDown v-else-if="sortCheckinsBy === 'total_desc'" :size="13" class="text-[var(--accent-primary)]" />
+                      <ArrowDownUp v-else :size="13" />
                     </span>
                   </div>
                 </th>
-                <th class="px-6 py-4 border-b border-[var(--border-color)] text-center whitespace-nowrap print:hidden">ស្ថានភាព</th>
-                <th class="px-6 py-4 border-b border-[var(--border-color)] text-right whitespace-nowrap pr-8 print:hidden">សកម្មភាព</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap print:hidden">ស្ថានភាព</th>
+                <th class="px-5 py-3 text-right whitespace-nowrap print:hidden">សកម្មភាព</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--border-color)]">
-              <tr v-for="item in (isPrinting ? filteredCheckins : paginatedCheckins)" :key="item.unique_key" class="group hover:bg-gray-500/5 transition-colors duration-200 print:break-inside-avoid">
-                <td class="px-6 py-4">
-                  <div class="flex items-center gap-3.5">
-                    <div class="w-10 h-10 rounded-full bg-[var(--border-color)] overflow-hidden flex items-center justify-center font-bold text-[1.1rem] shadow-sm shrink-0 print:hidden">
-                      <img v-if="item.user_photo" :src="item.user_photo" class="w-full h-full object-cover" />
-                      <div v-else class="w-full h-full [background-image:var(--accent-gradient)] text-white flex items-center justify-center">
-                        {{ (item.user_name_khmer || item.user_name)?.charAt(0).toUpperCase() }}
-                      </div>
+              <tr v-for="item in (isPrinting ? filteredCheckins : paginatedCheckins)" :key="item.unique_key" class="hover:bg-[var(--bg-card-hover)] transition-colors duration-150 print:break-inside-avoid">
+                <td class="px-5 py-3.5 align-middle">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] overflow-hidden flex items-center justify-center font-semibold text-[0.82rem] text-[var(--accent-primary)] shrink-0 print:hidden">
+                      <img v-if="item.user_photo" :src="item.user_photo" class="w-full h-full object-cover" @error="$event.target.style.display='none'" />
+                      <span v-else>{{ (item.user_name_khmer || item.user_name)?.charAt(0).toUpperCase() }}</span>
                     </div>
-                    <div class="flex flex-col">
-                      <span class="font-extrabold text-[0.95rem] text-[var(--text-primary)] group-hover:text-indigo-400 transition-colors">{{ item.user_name_khmer || item.user_name }}</span>
-                      <div class="flex items-center gap-2 mt-0.5">
-                        <span class="text-[0.75rem] text-[var(--text-muted)] font-medium print:hidden">{{ item.user_email }}</span>
-                      </div>
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-semibold text-[0.88rem] text-[var(--text-primary)] whitespace-nowrap">{{ item.user_name_khmer || item.user_name }}</span>
+                      <span class="text-[0.74rem] text-[var(--text-muted)] truncate max-w-[190px] print:hidden">{{ item.user_email }}</span>
                     </div>
                   </div>
                 </td>
-                <td class="px-6 py-4 text-center whitespace-nowrap">
-                  <span v-if="item.user_gender === 'M' || item.user_gender === 'Male' || item.user_gender === 'ប្រុស'" class="text-[0.8rem] font-bold text-blue-600 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400 px-2.5 py-1 rounded print:text-[0.95rem]">ប្រុស</span>
-                  <span v-else-if="item.user_gender === 'F' || item.user_gender === 'Female' || item.user_gender === 'ស្រី'" class="text-[0.8rem] font-bold text-pink-600 bg-pink-50 dark:bg-pink-900/30 dark:text-pink-400 px-2.5 py-1 rounded print:text-[0.95rem]">ស្រី</span>
-                  <span v-else class="text-[0.75rem] text-[var(--text-muted)] italic print:text-[0.95rem]">N/A</span>
+                <td class="px-3 py-3.5 text-center whitespace-nowrap align-middle">
+                  <span v-if="item.user_gender === 'M' || item.user_gender === 'Male' || item.user_gender === 'ប្រុស'" class="inline-block text-[0.72rem] font-medium text-[var(--info)] bg-[var(--info-bg)] border border-[var(--info)]/20 px-2 py-0.5 rounded-[var(--radius-sm)] print:text-[0.95rem]">ប្រុស</span>
+                  <span v-else-if="item.user_gender === 'F' || item.user_gender === 'Female' || item.user_gender === 'ស្រី'" class="inline-block text-[0.72rem] font-medium text-[var(--danger)] bg-[var(--danger-bg)] border border-[var(--danger)]/20 px-2 py-0.5 rounded-[var(--radius-sm)] print:text-[0.95rem]">ស្រី</span>
+                  <span v-else class="text-[0.75rem] text-[var(--text-muted)] print:text-[0.95rem]">—</span>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <span v-if="item.user_major" class="text-[0.7rem] font-bold tracking-wider text-indigo-500 bg-indigo-500/10 px-2 py-1 rounded uppercase print:text-[0.95rem]">{{ item.user_major }}</span>
-                  <span v-else class="text-[0.75rem] text-[var(--text-muted)] italic print:text-[0.95rem]">N/A</span>
+                <td class="px-4 py-3.5 whitespace-nowrap align-middle">
+                  <span v-if="item.user_major" class="text-[0.74rem] font-medium text-[var(--text-secondary)] bg-[var(--bg-secondary)] border border-[var(--border-color)] px-2 py-0.5 rounded-[var(--radius-sm)] print:text-[0.95rem]">{{ item.user_major }}</span>
+                  <span v-else class="text-[0.75rem] text-[var(--text-muted)] print:text-[0.95rem]">—</span>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <span v-if="item.user_class" class="text-[0.75rem] font-bold text-[var(--text-primary)] px-2 py-1 bg-gray-500/10 rounded uppercase print:text-[0.95rem]">{{ item.user_class }}</span>
-                  <span v-else class="text-[0.75rem] text-[var(--text-muted)] italic print:text-[0.95rem]">-</span>
+                <td class="px-4 py-3.5 whitespace-nowrap align-middle">
+                  <span v-if="item.user_class" class="text-[0.72rem] font-semibold text-[var(--text-primary)] px-2 py-0.5 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-sm)] uppercase print:text-[0.95rem]">{{ item.user_class }}</span>
+                  <span v-else class="text-[0.75rem] text-[var(--text-muted)] print:text-[0.95rem]">—</span>
                 </td>
-                <td class="px-6 py-4 print:hidden">
-                  <div class="flex flex-col gap-1.5 text-[0.85rem]">
-                    <span class="font-semibold text-[var(--text-primary)]">{{ formatDate(item.checkin_time) }}</span>
-                    <span class="text-[var(--text-muted)] font-medium">{{ formatTime(item.checkin_time) }}</span>
+                <td class="px-4 py-3.5 whitespace-nowrap align-middle print:hidden">
+                  <div class="flex flex-col gap-0.5 text-[0.8rem] tabular-nums">
+                    <span class="font-medium text-[var(--text-primary)]">{{ formatDate(item.checkin_time) }}</span>
+                    <span class="text-[0.72rem] text-[var(--text-muted)]">{{ formatTime(item.checkin_time) }}</span>
                   </div>
                 </td>
-                <td class="px-6 py-4 text-center">
-                  <span class="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-full font-bold text-[0.8rem] bg-indigo-500/10 text-indigo-500 border border-indigo-500/20 print:text-[0.95rem]">
+                <td class="px-4 py-3.5 text-center align-middle">
+                  <span class="inline-flex items-center justify-center min-w-[26px] h-6 px-2 rounded-[var(--radius-sm)] font-semibold text-[0.76rem] tabular-nums bg-[var(--bg-secondary)] text-[var(--text-primary)] border border-[var(--border-color)] print:text-[0.95rem]">
                     {{ item.total_checkins }}
                   </span>
                 </td>
-                <td class="px-6 py-4 text-center align-middle print:hidden">
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 shadow-sm">
+                <td class="px-4 py-3.5 text-center align-middle whitespace-nowrap print:hidden">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[var(--radius-sm)] text-[0.7rem] font-semibold uppercase tracking-[0.05em] bg-[var(--success-bg)] text-[var(--success)] border border-[var(--success)]/25">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--success)]"></span>
                     {{ item.status === 'success' ? 'Successful' : (item.status || 'Successful') }}
                   </span>
                 </td>
-                <td class="px-6 py-4 text-right align-middle pr-6 print:hidden">
-                  <div class="flex items-center justify-end">
-                    <button 
-                      @click="deleteCheckin(item)" 
-                      class="w-9 h-9 inline-flex items-center justify-center text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-all duration-300 hover:-translate-y-0.5 group/btn border border-transparent hover:border-rose-200 dark:hover:border-rose-500/30 cursor-pointer active:scale-95"
-                      :class="deletingId === (item.unique_key || item.id) ? 'opacity-70 cursor-not-allowed' : ''"
-                      :disabled="deletingId === (item.unique_key || item.id)"
-                      title="Delete Record"
-                    >
-                      <Loader2 v-if="deletingId === (item.unique_key || item.id)" :size="16" class="animate-spin text-rose-500" />
-                      <Trash2 v-else :size="16" class="group-hover/btn:scale-110 transition-transform" />
-                    </button>
-                  </div>
+                <td class="px-5 py-3.5 text-right align-middle print:hidden">
+                  <button 
+                    @click="deleteCheckin(item)" 
+                    class="w-8 h-8 inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger-bg)] rounded-[var(--radius-md)] transition-colors bg-transparent border border-transparent hover:border-[var(--danger)]/20 cursor-pointer"
+                    :class="deletingId === (item.unique_key || item.id) ? 'opacity-60 cursor-not-allowed' : ''"
+                    :disabled="deletingId === (item.unique_key || item.id)"
+                    title="Delete Record"
+                  >
+                    <Loader2 v-if="deletingId === (item.unique_key || item.id)" :size="14" class="animate-spin" />
+                    <Trash2 v-else :size="14" />
+                  </button>
                 </td>
               </tr>
               
               <!-- Empty State -->
               <tr v-if="paginatedCheckins.length === 0 && !loading">
                 <td colspan="8" class="px-6 py-16 text-center">
-                  <div class="flex flex-col items-center justify-center opacity-80">
-                    <div class="w-20 h-20 rounded-full bg-gray-500/10 flex items-center justify-center mb-4 border border-[var(--border-color)] text-[var(--text-muted)]">
-                      <MapPin :size="32" />
-                    </div>
-                    <div class="flex flex-col gap-1 text-[var(--text-muted)] mb-6">
-                      <p class="font-extrabold text-[1.1rem] text-[var(--text-primary)]">No check-ins found</p>
-                      <p class="text-[0.88rem] max-w-sm mx-auto leading-relaxed">There are currently no check-in records matching your filter.</p>
-                    </div>
-                    <button v-if="activeFilter !== 'all'" @click="activeFilter = 'all'" class="mt-2 text-indigo-500 text-[0.85rem] font-bold hover:underline">View All Check-Ins</button>
+                  <div class="flex flex-col items-center justify-center text-[var(--text-muted)] gap-2.5">
+                    <MapPin :size="34" stroke-width="1.5" class="opacity-45" />
+                    <p class="font-serif-classic font-bold text-[1.1rem] text-[var(--text-primary)]">No check-ins found</p>
+                    <p class="text-[0.86rem] max-w-sm mx-auto leading-relaxed">There are no check-in records matching your current filter.</p>
+                    <button v-if="activeFilter !== 'all'" @click="activeFilter = 'all'" class="classic-btn-secondary mt-2 px-4 py-1.5 text-[0.82rem] cursor-pointer">View All Check-Ins</button>
                   </div>
                 </td>
               </tr>
@@ -288,18 +244,18 @@
         </div>
 
         <!-- Pagination Nav Bar -->
-        <div v-if="totalPages > 1" class="flex justify-between items-center p-6 border-t border-[var(--border-color)] print:hidden">
-          <div class="text-[0.85rem] text-[var(--text-muted)] font-medium">
-            Showing {{ (currentPage - 1) * itemsPerPage + 1 }} to {{ Math.min(currentPage * itemsPerPage, filteredCheckins.length) }} of {{ filteredCheckins.length }} check-ins
+        <div v-if="totalPages > 1" class="flex justify-between items-center px-5 py-3.5 border-t border-[var(--border-color)] bg-[var(--bg-secondary)]/40 print:hidden">
+          <div class="text-[0.8rem] text-[var(--text-muted)] tabular-nums">
+            Showing <span class="font-semibold text-[var(--text-primary)]">{{ (currentPage - 1) * itemsPerPage + 1 }}</span> to <span class="font-semibold text-[var(--text-primary)]">{{ Math.min(currentPage * itemsPerPage, filteredCheckins.length) }}</span> of <span class="font-semibold text-[var(--text-primary)]">{{ filteredCheckins.length }}</span> check-ins
           </div>
 
           <div class="flex items-center gap-1.5">
             <button 
               @click="currentPage--" 
               :disabled="currentPage === 1" 
-              class="w-[34px] h-[34px] rounded-[var(--radius-md)] bg-gray-500/5 border border-[var(--border-color)] text-[var(--text-primary)] flex items-center justify-center transition-all duration-200 cursor-pointer hover:not(:disabled):bg-[var(--accent-gradient)] hover:not(:disabled):text-white hover:not(:disabled):border-transparent disabled:opacity-35 disabled:cursor-not-allowed"
+              class="w-8 h-8 rounded-[var(--radius-md)] bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer hover:bg-[var(--bg-secondary)] disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              <ChevronLeft :size="16" />
+              <ChevronLeft :size="15" />
             </button>
 
             <!-- Smart Page Numbers -->
@@ -307,8 +263,8 @@
               v-for="page in visiblePages"
               :key="page"
               @click="currentPage = page"
-              class="w-[34px] h-[34px] rounded-[var(--radius-md)] flex items-center justify-center text-[0.85rem] font-bold transition-all duration-200 cursor-pointer"
-              :class="currentPage === page ? 'text-white shadow-md [background:var(--accent-gradient)]' : 'bg-transparent text-[var(--text-muted)] hover:bg-gray-500/10 hover:text-[var(--text-primary)]'"
+              class="w-8 h-8 rounded-[var(--radius-md)] flex items-center justify-center text-[0.8rem] font-medium transition-colors cursor-pointer tabular-nums"
+              :class="currentPage === page ? 'classic-btn-primary' : 'bg-transparent text-[var(--text-muted)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]'"
             >
               {{ page }}
             </button>
@@ -316,9 +272,9 @@
             <button 
               @click="currentPage++" 
               :disabled="currentPage >= totalPages" 
-              class="w-[34px] h-[34px] rounded-[var(--radius-md)] bg-gray-500/5 border border-[var(--border-color)] text-[var(--text-primary)] flex items-center justify-center transition-all duration-200 cursor-pointer hover:not(:disabled):bg-[var(--accent-gradient)] hover:not(:disabled):text-white hover:not(:disabled):border-transparent disabled:opacity-35 disabled:cursor-not-allowed"
+              class="w-8 h-8 rounded-[var(--radius-md)] bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer hover:bg-[var(--bg-secondary)] disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              <ChevronRight :size="16" />
+              <ChevronRight :size="15" />
             </button>
           </div>
         </div>
@@ -336,7 +292,7 @@
       font-family: 'Siemreap', sans-serif !important;
       font-size: 11px !important;
       font-weight: 600 !important;
-      color: #4f46e5 !important;
+      color: var(--accent-primary-hover) !important;
     }
   }
 

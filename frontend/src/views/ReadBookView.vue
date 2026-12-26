@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="flex flex-col h-[100dvh] w-screen overflow-hidden transition-colors duration-350 ease-in-out" :class="themeMode === 'theme-dark' ? 'bg-[#0b0f19] text-slate-50' : themeMode === 'theme-sepia' ? 'bg-[#f2e3c6] text-[#3b2a1a]' : 'bg-slate-200 text-slate-900'">
     <!-- Top Reading Header Navigation Bar -->
     <header class="sticky top-0 w-full shrink-0 h-[60px] px-5 flex items-center justify-between bg-slate-900 border-b border-white/10 z-[100] shadow-[0_4px_20px_rgba(0,0,0,0.4)] text-slate-50 max-sm:h-[52px] max-sm:px-2.5 gap-4">
@@ -35,7 +35,7 @@
         </button>
 
         <!-- Borrow Book Action Button -->
-        <button v-if="book" @click="openBorrowModal" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-md bg-indigo-600 text-white border-none text-[0.85rem] font-medium cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-indigo-600 [&:not(:disabled)]:hover:bg-indigo-700" :disabled="book.copies_available <= 0">
+        <button v-if="book" @click="openBorrowModal" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-md bg-[var(--accent-primary)] text-white border-none text-[0.85rem] font-medium cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-[var(--accent-primary)] [&:not(:disabled)]:hover:bg-[var(--accent-primary)]" :disabled="book.copies_available <= 0">
           <BookmarkPlus :size="16" /> <span class="hidden lg:inline-block">Borrow Physical Copy</span>
         </button>
       </div>
@@ -45,7 +45,7 @@
     <main class="flex-1 relative flex flex-col min-h-0" ref="mainAreaRef">
       <!-- Loading State -->
       <div v-if="loading || pdfLoading" class="flex flex-col items-center justify-center gap-4 h-[calc(100vh-60px)] text-slate-400">
-        <Loader2 :size="48" class="animate-spin text-indigo-500" />
+        <Loader2 :size="48" class="animate-spin text-[var(--accent-primary)]" />
         <p>Loading Digital PDF Reader...</p>
       </div>
 
@@ -65,7 +65,7 @@
             :class="themeMode === 'theme-dark' ? 'bg-slate-900' : 'bg-white'"
           >
             <canvas :ref="el => setCanvasRef(el, pageNum)" class="block max-w-full h-auto"></canvas>
-            <div v-if="!renderedPagesSet.has(pageNum)" class="absolute inset-0 bg-slate-900/60 flex items-center justify-center text-indigo-500">
+            <div v-if="!renderedPagesSet.has(pageNum)" class="absolute inset-0 bg-slate-900/60 flex items-center justify-center text-[var(--accent-primary)]">
               <Loader2 :size="32" class="animate-spin" />
             </div>
             <div class="text-center p-1.5 text-[0.72rem] text-slate-400 bg-slate-900/80">Page {{ pageNum }} of {{ totalPdfPages }}</div>
@@ -171,7 +171,7 @@
             </div>
 
             <div class="flex flex-wrap justify-start gap-3 w-full">
-              <button @click="openBorrowModal" :disabled="book?.copies_available <= 0" class="flex justify-center items-center gap-2 px-6 py-2.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed border-none cursor-pointer">
+              <button @click="openBorrowModal" :disabled="book?.copies_available <= 0" class="flex justify-center items-center gap-2 px-6 py-2.5 rounded-md bg-[var(--accent-primary)] hover:bg-[var(--accent-primary)] text-white font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed border-none cursor-pointer">
                 <BookmarkPlus :size="16" /> Reserve Physical Copy
               </button>
             </div>

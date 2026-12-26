@@ -1,24 +1,21 @@
 <template>
-  <header class="hidden max-md:flex items-center justify-between px-4 pb-3 bg-[var(--bg-card)] border-b border-[var(--border-color)] sticky top-0 z-[60]" style="padding-top: max(env(safe-area-inset-top), 0.75rem);">
-    <div class="flex items-center gap-2 cursor-pointer" @click="goHome">
-      <img src="/duc-logo.png" alt="DUC Logo" class="h-[28px] w-auto" />
-      <span class="text-[1rem] font-bold text-[var(--text-primary)] tracking-tight">DUC Library</span>
+  <header class="hidden max-md:flex items-center justify-between px-4 pb-2.5 bg-[var(--bg-card)]/95 backdrop-blur-sm border-b border-[var(--border-color)] sticky top-0 z-[60]" style="padding-top: max(env(safe-area-inset-top), 0.65rem);">
+    <div class="flex items-center gap-2.5 cursor-pointer" @click="goHome">
+      <img src="/duc-logo.png" alt="DUC Logo" class="h-[26px] w-auto" />
+      <span class="font-serif-classic text-[1rem] font-bold text-[var(--text-primary)] tracking-tight">DUC Library</span>
     </div>
 
-    <div class="flex items-center gap-1.5">
-
-
+    <div class="flex items-center gap-1">
       <!-- Notification Button -->
-      <button v-if="authStore.isAuthenticated" @click="notifStore.toggleDrawer()" class="relative inline-flex items-center justify-center w-8 h-8 rounded-md bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] cursor-pointer transition-colors border-none" title="Notifications">
-        <Bell :size="18" />
-        <span v-if="notifStore.unreadCount > 0" class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+      <button v-if="authStore.isAuthenticated" @click="notifStore.toggleDrawer()" class="relative inline-flex items-center justify-center w-8 h-8 rounded-[var(--radius-md)] bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] cursor-pointer transition-colors border-none" title="Notifications">
+        <Bell :size="17" :stroke-width="1.8" />
+        <span v-if="notifStore.unreadCount > 0" class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[var(--danger)] rounded-full"></span>
       </button>
 
       <!-- Settings Button -->
-      <button v-if="authStore.isAuthenticated" @click="isSettingsOpen = true" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] cursor-pointer transition-colors border-none" title="Account Settings">
-        <Settings :size="18" />
+      <button v-if="authStore.isAuthenticated" @click="isSettingsOpen = true" class="inline-flex items-center justify-center w-8 h-8 rounded-[var(--radius-md)] bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] cursor-pointer transition-colors border-none" title="Account Settings">
+        <Settings :size="17" :stroke-width="1.8" />
       </button>
-
     </div>
 
     <SettingsModal :isOpen="isSettingsOpen" @close="isSettingsOpen = false" />
