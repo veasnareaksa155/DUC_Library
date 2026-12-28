@@ -1155,7 +1155,11 @@ router.post('/google/connect', authenticateToken, async (req, res) => {
     const googleProfile = await verifyGoogleAccessToken(accessToken);
 
     // Ensure this Google account is not already connected to another user
-    const existingByGoogle = await ORM.find('UserGoogleLinks', l => l.google_sub === googleProfile.sub);
+    const existingByGoogle = await ORM.find('UserGoogleLinks', l =>
+      l.google_sub === `g_${googleProfile.sub}` ||
+      l.google_sub === googleProfile.sub ||
+      (l.google_email && l.google_email.toLowerCase() === googleProfile.email.toLowerCase())
+    );
     if (existingByGoogle.length > 0 && existingByGoogle[0].user_id !== String(req.user.id)) {
       return res.status(400).json({ message: 'This Google account is already connected to another library account.' });
     }
@@ -1165,7 +1169,7 @@ router.post('/google/connect', authenticateToken, async (req, res) => {
 
     if (existingByUser.length > 0) {
       await ORM.update('UserGoogleLinks', existingByUser[0].id, {
-        google_sub: googleProfile.sub,
+        google_sub: `g_${googleProfile.sub}`,
         google_email: googleProfile.email,
         google_name: googleProfile.name,
         google_picture: googleProfile.picture,
@@ -1175,7 +1179,7 @@ router.post('/google/connect', authenticateToken, async (req, res) => {
       await ORM.insert('UserGoogleLinks', {
         id: crypto.randomUUID(),
         user_id: String(req.user.id),
-        google_sub: googleProfile.sub,
+        google_sub: `g_${googleProfile.sub}`,
         google_email: googleProfile.email,
         google_name: googleProfile.name,
         google_picture: googleProfile.picture,
@@ -1217,11 +1221,22 @@ router.post('/google/login', async (req, res) => {
     const { accessToken, deviceModel: clientHintModel } = req.body;
     const googleProfile = await verifyGoogleAccessToken(accessToken);
 
-    const links = await ORM.find('UserGoogleLinks', l => l.google_sub === googleProfile.sub);
+    const links = await ORM.find('UserGoogleLinks', l =>
+      l.google_sub === `g_${googleProfile.sub}` ||
+      l.google_sub === googleProfile.sub ||
+      (l.google_email && l.google_email.toLowerCase() === googleProfile.email.toLowerCase())
+    );
     if (links.length === 0) {
       return res.status(401).json({
         message: 'This Google account is not connected to any library account. Please sign in with your Student ID and connect Google in Settings → Security first.'
       });
+    }
+
+    // Self-heal old mangled numeric google_sub in Google Sheets
+    if (links[0].google_sub !== `g_${googleProfile.sub}`) {
+      ORM.update('UserGoogleLinks', links[0].id, {
+        google_sub: `g_${googleProfile.sub}`
+      }).catch(() => {});
     }
 
     const userDoc = await resolveUserDocById(links[0].user_id);
